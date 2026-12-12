@@ -1,12 +1,142 @@
 # Atlas 🏦
 
-**Digital Banking Platform — Accounts, Transfers & Real-Time Compliance**
+**Digital banking platform: accounts, transfers and real-time compliance**
 
-> A production-grade banking system with double-entry accounting, risk analysis engine, and comprehensive audit trail. Built for scalability with microservices architecture, OAuth2/Keycloak security, and Kafka event streaming.
+> This repository is named **ZYP**; the project is **Atlas**.
+
+<p align="center">
+  <img src="web/public/social.png" alt="Atlas" width="900" />
+</p>
+
+<p align="center"><a href="#-english">English</a> · <a href="#-português">Português</a></p>
 
 ---
 
-## 🎯 O que é Atlas?
+# 🇬🇧 English
+
+## What it is
+
+Atlas is a digital bank built as microservices. **The problem it solves:** moving money safely needs more than updating a balance. Every transfer in Atlas passes a risk check before it runs, is written to a double-entry ledger (what leaves one account enters another), is recorded in an audit trail and triggers an asynchronous notification over Kafka. A reconciliation job checks every minute that no money was created or lost.
+
+- **Accounts** with IBAN (mod-97 check), personal and business profiles, live balance
+- **Transfers** with risk rules (daily limit, time of day…), verified payees and statuses (Pending, Completed, Rejected)
+- **PDF statements** of account movements
+- **Notifications** in real time, driven by Kafka events
+- **Audit trail** of every operation, with data isolated per IBAN
+- **Security:** OAuth2/OIDC sign-in with Keycloak
+- **Observability:** Prometheus metrics and alerts, Grafana dashboard
+
+**Numbers:** 47 backend tests plus Playwright end-to-end tests.
+
+## Stack
+
+| Layer | Technologies |
+|---|---|
+| Backend | Java 25, Spring Boot 4.2, Spring Security + OAuth2, Kafka, Flyway, OpenPDF |
+| Data | PostgreSQL 18 (one database per service) |
+| Frontend | React 19, TypeScript, Vite, React Router, Vitest, Playwright |
+| Infra | Docker Compose, Keycloak, Prometheus, Grafana, nginx, Kubernetes manifests |
+
+## Architecture
+
+```
+            Web UI (React + TypeScript, served by nginx)
+                              │ HTTP(S)
+              ┌───────────────┴───────────────┐
+      Core service (:8080)            Notifications (:8081)
+   accounts · transfers · ledger      Kafka consumer · inbox
+              └──────── Kafka events ─────────┘
+                              │
+                    PostgreSQL 18 (3 databases)
+
+   Keycloak (OAuth2/OIDC, :8090/auth)   Prometheus (:9091)   Grafana (:3000)
+```
+
+## Live demo
+
+**[atlas-system-six.vercel.app](https://atlas-system-six.vercel.app)** — runs without a server: the double-entry ledger and risk rules run in the browser. Click **Sign in** (client ana) or the profiles icon to sign in as bruno (client) or helena (back office).
+
+## Run it
+
+Requirements: Docker and Docker Compose (Java 25+ and Node 20+ only for local development).
+
+```bash
+git clone https://github.com/dropeo/Atlas.git
+cd ZYP
+docker-compose up -d
+```
+
+Wait 1–2 minutes for the health checks. Then:
+
+- Web app: http://localhost:8090
+- Keycloak: http://localhost:8090/auth
+- Grafana: http://localhost:3000
+- Prometheus: http://localhost:9091
+
+Demo users (password `atlas2026`): `ana`, `bruno`, `carla` (clients) and `helena` (back office).
+
+### Local development
+
+```bash
+# backend (uses the services already running in docker-compose)
+cd services/core && mvn spring-boot:run     # API docs: http://localhost:8080/swagger-ui.html
+
+# frontend
+cd web && npm install && npm run dev        # http://localhost:5173
+```
+
+### Tests
+
+```bash
+cd services/core && mvn verify              # backend integration tests
+cd web && npm run test && npm run e2e       # Vitest + Playwright
+```
+
+### Environment variables
+
+```env
+POSTGRES_PASSWORD=your-postgres-password
+CORE_DB_PASSWORD=your-core-db-password
+NOTIFICATIONS_DB_PASSWORD=your-notifications-password
+KEYCLOAK_DB_PASSWORD=your-keycloak-password
+KEYCLOAK_ADMIN_PASSWORD=your-keycloak-admin
+GRAFANA_ADMIN_PASSWORD=your-grafana-password
+PORT=8090        # main port
+DEMO_DATA=true   # load demo data
+```
+
+To start from a clean database: `docker-compose down -v && docker-compose up`.
+
+## Project structure
+
+```
+services/core/           accounts, transfers, ledger, risk, audit, outbox
+services/notifications/  event-driven notifications
+web/                     React frontend
+deploy/k8s/              Kubernetes manifests
+infra/                   Postgres init, Keycloak realm, Prometheus rules, Grafana dashboards
+docker-compose.yml       local environment
+```
+
+## Roadmap
+
+- [ ] GraphQL API
+- [ ] Real bank integration (SEPA)
+- [ ] Multi-currency
+- [ ] Event webhooks
+
+## Author
+
+**João Pedro de Oliveira** · Full-Stack Developer · Porto, Portugal
+[Portfolio](https://dropedev.vercel.app) · [LinkedIn](https://www.linkedin.com/in/dropedev) · [GitHub](https://github.com/dropeo)
+
+MIT License.
+
+---
+
+# 🇧🇷 Português
+
+### 🎯 O que é Atlas?
 
 Atlas é uma plataforma de banca digital que permite:
 - ✅ **Gestão de contas** - Criar e gerenciar contas bancárias
@@ -18,7 +148,7 @@ Atlas é uma plataforma de banca digital que permite:
 
 ---
 
-## 🏗️ Arquitetura
+### 🏗️ Arquitetura
 
 ```
 ┌─────────────────────────────────────────────────────┐
@@ -59,13 +189,13 @@ Atlas é uma plataforma de banca digital que permite:
 
 ---
 
-## 🌐 Demo Online
+### 🌐 Demo Online
 
 🚀 **[Atlas Demo · atlas-system-six.vercel.app](https://atlas-system-six.vercel.app)** — Demonstração ao vivo, sem servidor: o razão em partidas dobradas e as regras de risco rodam no navegador. Clique em **Entrar** (cliente ana) ou no ícone de perfis para entrar como bruno (cliente) ou helena (backoffice).
 
 ---
 
-## 🚀 Quick Start
+### 🚀 Quick Start
 
 ### Pré-requisitos
 - Docker & Docker Compose
@@ -75,8 +205,8 @@ Atlas é uma plataforma de banca digital que permite:
 ### 1️⃣ Clone & Setup
 
 ```bash
-git clone https://github.com/dropeo/ZYP.git
-cd atlas
+git clone https://github.com/dropeo/Atlas.git
+cd ZYP
 ```
 
 ### 2️⃣ Rodar com Docker Compose
@@ -103,7 +233,7 @@ Aguarde ~1-2 min para todos os serviços ficarem prontos (healthchecks).
 
 ---
 
-## 🛠️ Desenvolvimento Local
+### 🛠️ Desenvolvimento Local
 
 ### Backend (Core Service)
 
@@ -135,7 +265,7 @@ npm run lint      # ESLint
 
 ---
 
-## 📦 Stack Tecnológico
+### 📦 Stack Tecnológico
 
 **Backend:**
 - Spring Boot 4.2.0
@@ -161,7 +291,7 @@ npm run lint      # ESLint
 
 ---
 
-## 📋 Features
+### 📋 Features
 
 ### Reconciliação
 - Cada transferência é registrada em partidas dobradas: o que sai de uma conta entra noutra.
@@ -191,7 +321,7 @@ npm run lint      # ESLint
 
 ---
 
-## 🔧 Variáveis de Ambiente
+### 🔧 Variáveis de Ambiente
 
 ```env
 # Senhas (padrão = -local-only)
@@ -216,7 +346,7 @@ POSTGRES_PASSWORD=local-dev-only
 
 ---
 
-## 📊 Monitorização
+### 📊 Monitorização
 
 ### Grafana Dashboard
 - Acesso: http://localhost:3000
@@ -229,7 +359,7 @@ POSTGRES_PASSWORD=local-dev-only
 
 ---
 
-## 🧪 Testes
+### 🧪 Testes
 
 **Backend (Integration Tests):**
 ```bash
@@ -246,7 +376,7 @@ npm run e2e          # Playwright
 
 ---
 
-## 🐛 Troubleshooting
+### 🐛 Troubleshooting
 
 ### Serviços não iniciam
 ```bash
@@ -275,7 +405,7 @@ docker-compose up       # Recria com schema limpo
 
 ---
 
-## 📁 Estrutura do Projeto
+### 📁 Estrutura do Projeto
 
 ```
 atlas/
@@ -296,7 +426,7 @@ atlas/
 
 ---
 
-## 🤝 Contribuindo
+### 🤝 Contribuindo
 
 1. Fork o projeto
 2. Crie uma branch (`git checkout -b feature/incrível`)
@@ -306,19 +436,19 @@ atlas/
 
 ---
 
-## 📄 Licença
+### 📄 Licença
 
 MIT License - veja LICENSE para detalhes
 
 ---
 
-## 👤 Autor
+### 👤 Autor
 
-**dropeo** - [GitHub](https://github.com/dropeo) | [Email](mailto:dropeuff@gmail.com)
+**dropeo** - [GitHub](https://github.com/dropeo) | [Email](mailto:ptjpoliveira@gmail.com)
 
 ---
 
-## 🚀 Roadmap
+### 🚀 Roadmap
 
 - [ ] API GraphQL
 - [ ] Mobile app (Flutter)
