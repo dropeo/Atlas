@@ -8,6 +8,14 @@
   <img src="web/public/social.png" alt="Atlas" width="900" />
 </p>
 
+<p align="center">
+  <a href="https://github.com/dropeo/Atlas/actions/workflows/ci.yml"><img src="https://github.com/dropeo/Atlas/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license" /></a>
+  <img src="https://img.shields.io/badge/Java-25-orange" alt="Java 25" />
+  <img src="https://img.shields.io/badge/Spring%20Boot-4.2-6db33f" alt="Spring Boot 4.2" />
+  <img src="https://img.shields.io/badge/React-19-61dafb" alt="React 19" />
+</p>
+
 <p align="center"><a href="#-english">English</a> · <a href="#-português">Português</a></p>
 
 ---
@@ -130,7 +138,7 @@ docker-compose.yml       local environment
 **João Pedro de Oliveira** · Full-Stack Developer · Porto, Portugal
 [Portfolio](https://dropedev.vercel.app) · [LinkedIn](https://www.linkedin.com/in/dropedev) · [GitHub](https://github.com/dropeo)
 
-MIT License.
+MIT License, see [LICENSE](LICENSE).
 
 ---
 
