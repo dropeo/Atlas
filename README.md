@@ -444,7 +444,8 @@ MIT License - veja LICENSE para detalhes
 
 ### 👤 Autor
 
-**dropeo** - [GitHub](https://github.com/dropeo) | [Email](mailto:ptjpoliveira@gmail.com)
+**João Pedro de Oliveira** · Full-Stack Developer · Porto, Portugal
+[Portfólio](https://dropedev.vercel.app) · [LinkedIn](https://www.linkedin.com/in/dropedev) · [GitHub](https://github.com/dropeo)
 
 ---
 
