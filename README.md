@@ -426,19 +426,9 @@ atlas/
 
 ---
 
-### 🤝 Contribuindo
-
-1. Fork o projeto
-2. Crie uma branch (`git checkout -b feature/incrível`)
-3. Commit (`git commit -m 'Add: incrível feature'`)
-4. Push (`git push origin feature/incrível`)
-5. Abra um Pull Request
-
----
-
 ### 📄 Licença
 
-MIT License - veja LICENSE para detalhes
+MIT — veja [LICENSE](LICENSE).
 
 ---
 
