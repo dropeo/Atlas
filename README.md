@@ -454,7 +454,3 @@ MIT License - veja LICENSE para detalhes
 - [ ] Integração com bancos reais (SEPA)
 - [ ] Multi-currency
 - [ ] Webhooks para eventos
-
----
-
-**Feito com ❤️ | Atlas v1.0.0**
