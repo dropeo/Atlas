@@ -62,6 +62,8 @@ Atlas is a digital bank built as microservices. **The problem it solves:** movin
 
 ## Live demo
 
+![Atlas dashboard](docs/dashboard.png)
+
 **[atlas-system-six.vercel.app](https://atlas-system-six.vercel.app)** — runs without a server: the double-entry ledger and risk rules run in the browser. Click **Sign in** (client ana) or the profiles icon to sign in as bruno (client) or helena (back office).
 
 ## Run it
