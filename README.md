@@ -451,7 +451,6 @@ MIT License - veja LICENSE para detalhes
 ### 🚀 Roadmap
 
 - [ ] API GraphQL
-- [ ] Mobile app (Flutter)
 - [ ] Integração com bancos reais (SEPA)
 - [ ] Multi-currency
 - [ ] Webhooks para eventos
