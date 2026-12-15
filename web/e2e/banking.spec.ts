@@ -11,6 +11,11 @@ test.beforeAll(async ({ request }) => {
     .toBe(200)
 })
 
+// A app abre em inglês em cada visita; estes testes leem os textos em português.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('atlas.lang', 'pt'))
+})
+
 async function login(page: Page, username: string) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Entrar' }).click()
