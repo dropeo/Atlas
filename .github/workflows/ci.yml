@@ -96,7 +96,12 @@ jobs:
             sleep 5
           done
           echo "alvos ativos: $up"; [ "$up" -ge 2 ]
-          curl -sf 'http://localhost:9091/api/v1/query?query=atlas_transfers_total' | grep -q COMPLETED
+          # O Prometheus recolhe a cada 15 s: a transferência do e2e pode ainda não ter sido lida.
+          for i in $(seq 1 12); do
+            curl -sf 'http://localhost:9091/api/v1/query?query=atlas_transfers_total' | grep -q COMPLETED && exit 0
+            sleep 5
+          done
+          echo "métrica atlas_transfers_total{status=COMPLETED} não apareceu"; exit 1
       - name: Logs em caso de falha
         if: failure()
         run: docker compose logs --tail 200
