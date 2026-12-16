@@ -70,7 +70,7 @@ Requirements: Docker and Docker Compose (Java 25+ and Node 20+ only for local de
 
 ```bash
 git clone https://github.com/dropeo/Atlas.git
-cd ZYP
+cd Atlas
 docker-compose up -d
 ```
 
@@ -214,7 +214,7 @@ Atlas é uma plataforma de banca digital que permite:
 
 ```bash
 git clone https://github.com/dropeo/Atlas.git
-cd ZYP
+cd Atlas
 ```
 
 ### 2️⃣ Rodar com Docker Compose
