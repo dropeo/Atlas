@@ -2,8 +2,6 @@
 
 **Digital banking platform: accounts, transfers and real-time compliance**
 
-> This repository is named **ZYP**; the project is **Atlas**.
-
 <p align="center">
   <img src="web/public/social.png" alt="Atlas" width="900" />
 </p>
