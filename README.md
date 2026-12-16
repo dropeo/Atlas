@@ -71,7 +71,7 @@ Requirements: Docker and Docker Compose (Java 25+ and Node 20+ only for local de
 ```bash
 git clone https://github.com/dropeo/Atlas.git
 cd Atlas
-docker-compose up -d
+docker compose up -d
 ```
 
 Wait 1–2 minutes for the health checks. Then:
@@ -113,7 +113,7 @@ PORT=8090        # main port
 DEMO_DATA=true   # load demo data
 ```
 
-To start from a clean database: `docker-compose down -v && docker-compose up`.
+To start from a clean database: `docker compose down -v && docker compose up`.
 
 ## Project structure
 
@@ -220,7 +220,7 @@ cd Atlas
 ### 2️⃣ Rodar com Docker Compose
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 Aguarde ~1-2 min para todos os serviços ficarem prontos (healthchecks).
@@ -389,16 +389,16 @@ npm run e2e          # Playwright
 ### Serviços não iniciam
 ```bash
 # Verificar logs
-docker-compose logs -f [service-name]
+docker compose logs -f [service-name]
 
 # Restartar
-docker-compose restart [service-name]
+docker compose restart [service-name]
 ```
 
 ### Porta já em uso
 ```bash
 # Mudar porta
-PORT=9000 docker-compose up
+PORT=9000 docker compose up
 ```
 
 ### Keycloak não auth
@@ -407,8 +407,8 @@ PORT=9000 docker-compose up
 
 ### Banco de dados corrompido
 ```bash
-docker-compose down -v  # Remove volumes
-docker-compose up       # Recria com schema limpo
+docker compose down -v  # Remove volumes
+docker compose up       # Recria com schema limpo
 ```
 
 ---
