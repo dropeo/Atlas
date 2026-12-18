@@ -144,7 +144,7 @@ MIT License, see [LICENSE](LICENSE).
 
 # 🇧🇷 Português
 
-### 🎯 O que é Atlas?
+## 🎯 O que é Atlas?
 
 Atlas é uma plataforma de banca digital que permite:
 - ✅ **Gestão de contas** - Criar e gerenciar contas bancárias
@@ -156,7 +156,7 @@ Atlas é uma plataforma de banca digital que permite:
 
 ---
 
-### 🏗️ Arquitetura
+## 🏗️ Arquitetura
 
 ```
 ┌─────────────────────────────────────────────────────┐
@@ -197,13 +197,13 @@ Atlas é uma plataforma de banca digital que permite:
 
 ---
 
-### 🌐 Demo Online
+## 🌐 Demo Online
 
 🚀 **[Atlas Demo · atlas-system-six.vercel.app](https://atlas-system-six.vercel.app)** — Demonstração ao vivo, sem servidor: o razão em partidas dobradas e as regras de risco rodam no navegador. Clique em **Entrar** (cliente ana) ou no ícone de perfis para entrar como bruno (cliente) ou helena (backoffice).
 
 ---
 
-### 🚀 Quick Start
+## 🚀 Quick Start
 
 ### Pré-requisitos
 - Docker & Docker Compose
@@ -241,7 +241,7 @@ Aguarde ~1-2 min para todos os serviços ficarem prontos (healthchecks).
 
 ---
 
-### 🛠️ Desenvolvimento Local
+## 🛠️ Desenvolvimento Local
 
 ### Backend (Core Service)
 
@@ -273,7 +273,7 @@ npm run lint      # ESLint
 
 ---
 
-### 📦 Stack Tecnológico
+## 📦 Stack Tecnológico
 
 **Backend:**
 - Spring Boot 4.2.0
@@ -299,7 +299,7 @@ npm run lint      # ESLint
 
 ---
 
-### 📋 Features
+## 📋 Features
 
 ### Reconciliação
 - Cada transferência é registrada em partidas dobradas: o que sai de uma conta entra noutra.
@@ -329,7 +329,7 @@ npm run lint      # ESLint
 
 ---
 
-### 🔧 Variáveis de Ambiente
+## 🔧 Variáveis de Ambiente
 
 ```env
 # Senhas (padrão = -local-only)
@@ -354,7 +354,7 @@ POSTGRES_PASSWORD=local-dev-only
 
 ---
 
-### 📊 Monitorização
+## 📊 Monitorização
 
 ### Grafana Dashboard
 - Acesso: http://localhost:3000
@@ -367,7 +367,7 @@ POSTGRES_PASSWORD=local-dev-only
 
 ---
 
-### 🧪 Testes
+## 🧪 Testes
 
 **Backend (Integration Tests):**
 ```bash
@@ -384,7 +384,7 @@ npm run e2e          # Playwright
 
 ---
 
-### 🐛 Troubleshooting
+## 🐛 Troubleshooting
 
 ### Serviços não iniciam
 ```bash
@@ -413,7 +413,7 @@ docker compose up       # Recria com schema limpo
 
 ---
 
-### 📁 Estrutura do Projeto
+## 📁 Estrutura do Projeto
 
 ```
 atlas/
@@ -434,20 +434,20 @@ atlas/
 
 ---
 
-### 📄 Licença
+## 📄 Licença
 
 MIT — veja [LICENSE](LICENSE).
 
 ---
 
-### 👤 Autor
+## 👤 Autor
 
 **João Pedro de Oliveira** · Full-Stack Developer · Porto, Portugal
 [Portfólio](https://dropedev.vercel.app) · [LinkedIn](https://www.linkedin.com/in/dropedev) · [GitHub](https://github.com/dropeo)
 
 ---
 
-### 🚀 Roadmap
+## 🚀 Roadmap
 
 - [ ] API GraphQL
 - [ ] Integração com bancos reais (SEPA)
