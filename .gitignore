@@ -4,6 +4,11 @@ dist/
 playwright-report/
 test-results/
 .env
+.env.*
+!.env.example
 *.log
 .idea/
 .vscode/
+coverage/
+.DS_Store
+Thumbs.db
