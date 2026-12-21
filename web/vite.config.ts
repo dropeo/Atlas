@@ -13,6 +13,14 @@ export default defineConfig({
       '/auth': backend,
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Bibliotecas num chunk próprio: mudam pouco e ficam em cache entre deploys
+        codeSplitting: { groups: [{ name: 'vendor', test: /[\\/]node_modules[\\/]/ }] },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
