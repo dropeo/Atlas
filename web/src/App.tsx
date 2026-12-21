@@ -1,16 +1,19 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import type { User } from 'oidc-client-ts'
 import { api, ApiError, type Me } from './lib/api'
 import { rolesOf, userManager } from './lib/auth'
 import { TopBar } from './components/TopBar'
 import { Landing } from './pages/Landing'
-import { Dashboard } from './pages/Dashboard'
-import { AccountPage } from './pages/AccountPage'
-import { TransferPage } from './pages/TransferPage'
-import { TransfersPage } from './pages/TransfersPage'
-import { AdminPage } from './pages/AdminPage'
 import { t, useLang } from './lib/i18n'
+
+// Páginas internas carregadas sob demanda: a página inicial abre sem baixá-las
+const loadDashboard = () => import('./pages/Dashboard')
+const Dashboard = lazy(() => loadDashboard().then((m) => ({ default: m.Dashboard })))
+const AccountPage = lazy(() => import('./pages/AccountPage').then((m) => ({ default: m.AccountPage })))
+const TransferPage = lazy(() => import('./pages/TransferPage').then((m) => ({ default: m.TransferPage })))
+const TransfersPage = lazy(() => import('./pages/TransfersPage').then((m) => ({ default: m.TransfersPage })))
+const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })))
 
 type Session = { status: 'loading' } | { status: 'anonymous' } | { status: 'ready'; user: User }
 
@@ -59,13 +62,15 @@ function CustomerApp({ name }: { name: string }) {
       <TopBar name={me?.fullName ?? name} role="customer" />
       {error && <div className="page"><div className="notice error">{error}</div></div>}
       {me && (
-        <Routes>
-          <Route path="/" element={<Dashboard me={me} />} />
-          <Route path="/contas/:id" element={<AccountPage me={me} />} />
-          <Route path="/transferir" element={<TransferPage me={me} onDone={refresh} />} />
-          <Route path="/transferencias" element={<TransfersPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Suspense fallback={<div className="boot" aria-busy="true" />}>
+          <Routes>
+            <Route path="/" element={<Dashboard me={me} />} />
+            <Route path="/contas/:id" element={<AccountPage me={me} />} />
+            <Route path="/transferir" element={<TransferPage me={me} onDone={refresh} />} />
+            <Route path="/transferencias" element={<TransfersPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       )}
     </>
   )
@@ -77,6 +82,12 @@ export function App() {
     document.title = t('Atlas · Banco Digital', 'Atlas · Digital Bank')
   }, [lang])
   const session = useSession()
+  // Adianta o dashboard enquanto a página inicial está aberta, para o login não esperar por ele
+  useEffect(() => {
+    if (session.status !== 'anonymous') return
+    const id = setTimeout(() => { loadDashboard().catch(() => {}) }, 1500)
+    return () => clearTimeout(id)
+  }, [session.status])
   if (session.status === 'loading') return <div className="boot" aria-busy="true" />
   if (session.status === 'anonymous') return <Landing />
 
@@ -87,9 +98,11 @@ export function App() {
       {roles.includes('backoffice') ? (
         <>
           <TopBar name={name} role="backoffice" />
-          <Routes>
-            <Route path="*" element={<AdminPage />} />
-          </Routes>
+          <Suspense fallback={<div className="boot" aria-busy="true" />}>
+            <Routes>
+              <Route path="*" element={<AdminPage />} />
+            </Routes>
+          </Suspense>
         </>
       ) : roles.includes('customer') ? (
         <CustomerApp name={name} />
