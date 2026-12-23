@@ -50,6 +50,17 @@ class AccountIT extends IntegrationTest {
     }
 
     @Test
+    void aPageFarPastTheEndIsEmpty() throws Exception {
+        Customer ana = newCustomer("Ana Teste");
+        Account current = openAccount(ana, "CURRENT", "10.00");
+
+        // 100 000 000 x 25 não cabe num int
+        mvc.perform(get("/api/accounts/{id}/movements", current.id()).param("page", "100000000").with(as(ana)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
     void monthlySummaryIgnoresMovesBetweenOwnAccounts() throws Exception {
         Customer ana = newCustomer("Ana Teste");
         Account current = openAccount(ana, "CURRENT", "500.00");

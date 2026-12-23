@@ -32,7 +32,7 @@ public class AccountQueries {
         this.jdbc = jdbc;
     }
 
-    public List<Movement> movements(UUID accountId, int limit, int offset) {
+    public List<Movement> movements(UUID accountId, int limit, long offset) {
         return jdbc.sql(MOVEMENTS + " WHERE p.account_id = ? ORDER BY e.booked_at DESC, p.id DESC LIMIT ? OFFSET ?")
                 .params(accountId, limit, offset)
                 .query(Movement.class)

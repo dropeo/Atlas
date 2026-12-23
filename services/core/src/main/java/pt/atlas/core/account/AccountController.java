@@ -96,7 +96,7 @@ public class AccountController {
                                                    @RequestParam(defaultValue = "25") int size) {
         Account a = owned(auth, id);
         int limit = Math.clamp(size, 1, 100);
-        return queries.movements(a.id(), limit, Math.max(page, 0) * limit);
+        return queries.movements(a.id(), limit, Math.max(page, 0) * (long) limit);
     }
 
     @GetMapping(value = "/accounts/{id}/statement", produces = MediaType.APPLICATION_PDF_VALUE)
