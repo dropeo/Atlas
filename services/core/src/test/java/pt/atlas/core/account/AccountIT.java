@@ -104,6 +104,16 @@ class AccountIT extends IntegrationTest {
         verify(ana, "PT50000000000000000000002", "Alguém", "INVALID_IBAN");
     }
 
+    @Test
+    void anUnreadableBodyIsABadRequest() throws Exception {
+        Customer ana = newCustomer("Ana Teste");
+        for (String body : new String[] {"{\"iban\":", ""}) {
+            mvc.perform(post("/api/payees/verify").with(as(ana)).contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("MALFORMED_BODY"));
+        }
+    }
+
     private void verify(Customer c, String iban, String name, String expected) throws Exception {
         mvc.perform(post("/api/payees/verify").with(as(c)).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"iban\":\"%s\",\"name\":\"%s\"}".formatted(iban, name)))
