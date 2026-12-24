@@ -89,6 +89,8 @@ class AccountIT extends IntegrationTest {
 
         mvc.perform(get("/api/accounts/{id}/statement", current.id()).param("month", "2026-13").with(as(ana)))
                 .andExpect(status().isUnprocessableContent());
+        mvc.perform(get("/api/accounts/{id}/statement", current.id()).param("month", "+999999999-12").with(as(ana)))
+                .andExpect(status().isUnprocessableContent());
     }
 
     @Test

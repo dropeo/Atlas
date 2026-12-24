@@ -107,6 +107,10 @@ public class AccountController {
         YearMonth ym;
         try {
             ym = YearMonth.parse(month);
+            // YearMonth também aceita "+999999999-12", que rebentava ao calcular o fim do mês (500)
+            if (month.length() != 7) {
+                throw new DateTimeParseException("formato AAAA-MM", month, 0);
+            }
         } catch (DateTimeParseException e) {
             throw ApiException.unprocessable("INVALID_MONTH", "Mês inválido, use AAAA-MM");
         }
