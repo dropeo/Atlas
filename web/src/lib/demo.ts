@@ -143,7 +143,7 @@ function createTransfer(db: Db, user: string, b: { sourceAccountId: string; dest
   if (!isOwn(dest)) {
     if (sentToday + amount > LIMITS.dailyLimit) { status = 'REJECTED'; reasons.push('DAILY_LIMIT') } else {
       if (amount >= LIMITS.reviewAbove) reasons.push('LARGE_AMOUNT')
-      if (!mine.some((t) => t.destinationIban === dest) && amount >= LIMITS.newBeneficiaryReviewAbove) reasons.push('NEW_BENEFICIARY')
+      if (!mine.some((t) => t.destinationIban === dest && t.status === 'COMPLETED') && amount >= LIMITS.newBeneficiaryReviewAbove) reasons.push('NEW_BENEFICIARY')
       if (mine.filter((t) => now - Date.parse(t.createdAt) < LIMITS.velocityWindowMs).length >= LIMITS.velocityMax) reasons.push('VELOCITY')
       if (reasons.length) status = 'PENDING_REVIEW'
     }

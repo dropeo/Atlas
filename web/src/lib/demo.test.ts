@@ -21,4 +21,10 @@ describe('demo', () => {
     expect((await pay(current.iban, 45_000)).status).toBe('COMPLETED')
     expect((await pay(GERMAN, 900)).status).toBe('COMPLETED')
   })
+
+  it('só conhece um beneficiário depois de uma transferência concluída', async () => {
+    expect((await pay(GERMAN, 1_500)).status).toBe('PENDING_REVIEW')
+    const second = await pay(GERMAN, 1_500)
+    expect(second.reasons.map((r) => r.code)).toContain('NEW_BENEFICIARY')
+  })
 })
