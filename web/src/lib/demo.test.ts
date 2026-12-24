@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { Me, Transfer } from './api'
+import type { AdminAccount, AuditEntry, Me, Transfer } from './api'
 import { demoFetch } from './demo'
 
 const GERMAN = 'DE89370400440532013000'
@@ -26,5 +26,16 @@ describe('demo', () => {
     expect((await pay(GERMAN, 1_500)).status).toBe('PENDING_REVIEW')
     const second = await pay(GERMAN, 1_500)
     expect(second.reasons.map((r) => r.code)).toContain('NEW_BENEFICIARY')
+  })
+
+  it('regista como recusada uma aprovação que falha por falta de saldo ou conta bloqueada', async () => {
+    const held = await pay(GERMAN, 1_500)
+    const savings = await account('SAVINGS')
+    await call('helena', `/api/admin/accounts/${savings.id}/freeze`, { note: 'teste' })
+    const decided = await json<Transfer>('helena', `/api/admin/transfers/${held.id}/approve`, {})
+    expect(decided.status).toBe('REJECTED')
+    const [last] = await json<AuditEntry[]>('helena', '/api/admin/audit')
+    expect(last).toMatchObject({ action: 'TRANSFER_REJECTED', details: 'ACCOUNT_FROZEN_AT_REVIEW' })
+    expect((await json<AdminAccount[]>('helena', '/api/admin/accounts')).find((a) => a.id === savings.id)?.balance).toBe(savings.balance)
   })
 })

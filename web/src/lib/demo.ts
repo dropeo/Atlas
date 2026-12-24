@@ -187,7 +187,7 @@ function route(db: Db, user: string, method: string, url: URL, body: Record<stri
       if (p[3] === 'approve') {
         const why = src.status === 'FROZEN' ? 'ACCOUNT_FROZEN_AT_REVIEW' : src.balance < t.amount ? 'INSUFFICIENT_FUNDS_AT_REVIEW' : null
         if (why) { t.status = 'REJECTED'; t.reasons.push({ code: why, label: REASONS[why]! }); notify(db, t.owner, 'REJECTED', 'Transferência recusada', REASONS[why]!) } else settle(db, t)
-        audit(db, user, 'TRANSFER_APPROVED', t.id, `${t.amount.toFixed(2)} € → ${t.beneficiaryName}`)
+        audit(db, user, why ? 'TRANSFER_REJECTED' : 'TRANSFER_APPROVED', t.id, why ?? `${t.amount.toFixed(2)} € → ${t.beneficiaryName}`)
       } else {
         t.status = 'REJECTED'; t.decisionNote = String(body.note ?? '').slice(0, 300)
         t.reasons.push({ code: 'REJECTED_BY_REVIEWER', label: REASONS.REJECTED_BY_REVIEWER! })
