@@ -135,12 +135,12 @@ function createTransfer(db: Db, user: string, b: { sourceAccountId: string; dest
   if (dest === src.iban) fail(422, 'SAME_ACCOUNT', 'A conta de destino é igual à de origem')
   if (src.status === 'FROZEN') fail(422, 'ACCOUNT_FROZEN', 'Esta conta está bloqueada')
   if (src.balance < amount) fail(422, 'INSUFFICIENT_FUNDS', 'Saldo insuficiente')
-  const own = db.accounts.some((a) => a.iban === dest && a.owner === user)
   const now = Date.now(), mine = db.transfers.filter((t) => t.owner === user && t.status !== 'REJECTED')
-  const sentToday = mine.filter((t) => new Date(t.createdAt).toDateString() === new Date().toDateString()).reduce((s, t) => s + t.amount, 0)
+  const isOwn = (to: string) => db.accounts.some((a) => a.iban === to && a.owner === user)
+  const sentToday = mine.filter((t) => !isOwn(t.destinationIban) && new Date(t.createdAt).toDateString() === new Date().toDateString()).reduce((s, t) => s + t.amount, 0)
   const reasons: string[] = []
   let status: Transfer['status'] = 'COMPLETED'
-  if (!own) {
+  if (!isOwn(dest)) {
     if (sentToday + amount > LIMITS.dailyLimit) { status = 'REJECTED'; reasons.push('DAILY_LIMIT') } else {
       if (amount >= LIMITS.reviewAbove) reasons.push('LARGE_AMOUNT')
       if (!mine.some((t) => t.destinationIban === dest) && amount >= LIMITS.newBeneficiaryReviewAbove) reasons.push('NEW_BENEFICIARY')
