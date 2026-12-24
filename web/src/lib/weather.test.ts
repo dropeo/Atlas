@@ -34,7 +34,7 @@ describe('currentWeather', () => {
 
     expect(w).toEqual({ city: 'Porto', temperature: 15, code: 3, isDay: true })
     expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(fetchMock.mock.calls[0]![0]).toContain('latitude=41.150')
+    expect(fetchMock.mock.calls[0]![0]).toContain('latitude=41.1&')
   })
 
   it("usa a localização e a cidade mais próxima, sem serviços extra", async () => {
@@ -57,5 +57,20 @@ describe('currentWeather', () => {
     expect(nearestCity(41.16, -8.62)).toBe("Porto")
     expect(nearestCity(-22.9, -43.12)).toBe("Niterói")
     expect(nearestCity(0, 0)).toBe("Local")
+  })
+
+  it('não envia a posição exata a terceiros', async () => {
+    vi.stubGlobal('navigator', {
+      geolocation: {
+        getCurrentPosition: (ok: (p: unknown) => void) => ok({ coords: { latitude: 38.71667, longitude: -9.13952 } }),
+      },
+    })
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ current: { temperature_2m: 15, weather_code: 0, is_day: 1 } }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    await currentWeather()
+    expect(fetchMock.mock.calls[0]![0]).toContain('latitude=38.7&longitude=-9.1&')
   })
 })

@@ -55,10 +55,11 @@ export async function currentWeather(): Promise<Weather> {
   const coords = await locate()
   const where = coords ?? PORTO
   const city = coords ? nearestCity(coords.latitude, coords.longitude) : PORTO.city
+  // Uma casa decimal (cerca de 10 km) chega para o tempo e não diz a terceiros onde a pessoa está.
   const url =
-    `https://api.open-meteo.com/v1/forecast?latitude=${where.latitude.toFixed(3)}` +
-    `&longitude=${where.longitude.toFixed(3)}&current=temperature_2m,weather_code,is_day&timezone=auto`
-  const res = await fetch(url)
+    `https://api.open-meteo.com/v1/forecast?latitude=${where.latitude.toFixed(1)}` +
+    `&longitude=${where.longitude.toFixed(1)}&current=temperature_2m,weather_code,is_day&timezone=auto`
+  const res = await fetch(url, { signal: AbortSignal.timeout(8000) })
   if (!res.ok) throw new Error(`open-meteo ${res.status}`)
   const data = (await res.json()) as { current: { temperature_2m: number; weather_code: number; is_day: number } }
   return {
