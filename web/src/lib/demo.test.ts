@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { AdminAccount, AuditEntry, Me, Transfer } from './api'
+import type { AdminAccount, AuditEntry, Me, PayeeCheck, Transfer } from './api'
 import { demoFetch } from './demo'
 
 const GERMAN = 'DE89370400440532013000'
@@ -37,5 +37,14 @@ describe('demo', () => {
     const [last] = await json<AuditEntry[]>('helena', '/api/admin/audit')
     expect(last).toMatchObject({ action: 'TRANSFER_REJECTED', details: 'ACCOUNT_FROZEN_AT_REVIEW' })
     expect((await json<AdminAccount[]>('helena', '/api/admin/accounts')).find((a) => a.id === savings.id)?.balance).toBe(savings.balance)
+  })
+
+  it('só revela o nome do titular quando o primeiro e o último nome coincidem', async () => {
+    const { iban } = await account('CURRENT')
+    const check = (name: string) => json<PayeeCheck>('bruno', '/api/payees/verify', { iban, name })
+    expect(await check('Ana Sofia Ribeiro')).toEqual({ result: 'MATCH', suggestedName: null })
+    expect(await check('Ana Ribeiro')).toEqual({ result: 'CLOSE_MATCH', suggestedName: 'Ana Sofia Ribeiro' })
+    expect(await check('Ana')).toEqual({ result: 'NO_MATCH', suggestedName: null })
+    expect(await check('Sofia Costa')).toEqual({ result: 'NO_MATCH', suggestedName: null })
   })
 })
