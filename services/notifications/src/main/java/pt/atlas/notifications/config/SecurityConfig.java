@@ -2,6 +2,7 @@ package pt.atlas.notifications.config;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -70,7 +71,7 @@ public class SecurityConfig {
             Collection<GrantedAuthority> authorities = new java.util.ArrayList<>();
             if (roles instanceof List<?> list) {
                 for (Object role : list) {
-                    authorities.add(new SimpleGrantedAuthority("ROLE_" + role.toString().toUpperCase()));
+                    authorities.add(new SimpleGrantedAuthority("ROLE_" + role.toString().toUpperCase(Locale.ROOT)));
                 }
             }
             return authorities;

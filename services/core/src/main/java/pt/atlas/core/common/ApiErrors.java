@@ -1,6 +1,7 @@
 package pt.atlas.core.common;
 
 import java.net.URI;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -64,7 +65,7 @@ public class ApiErrors {
 
     static ProblemDetail problem(HttpStatus status, String code, String detail) {
         ProblemDetail p = ProblemDetail.forStatusAndDetail(status, detail);
-        p.setType(URI.create("https://atlas.example/problems/" + code.toLowerCase().replace('_', '-')));
+        p.setType(URI.create("https://atlas.example/problems/" + code.toLowerCase(Locale.ROOT).replace('_', '-')));
         p.setTitle(status.getReasonPhrase());
         p.setProperty("code", code);
         return p;
