@@ -18,6 +18,7 @@ describe('download', () => {
     vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: revoke }))
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
     await download('/api/x', 'x.pdf')
+    expect(vi.mocked(fetch).mock.calls[0]![1]!.signal).toBeInstanceOf(AbortSignal)
     expect(click).toHaveBeenCalledOnce()
     expect(revoke).not.toHaveBeenCalled()
   })
