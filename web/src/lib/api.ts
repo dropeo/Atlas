@@ -45,14 +45,18 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   return res.status === 204 ? (undefined as T) : ((await res.json()) as T)
 }
 
+/** A demo devolve o extrato em CSV: com o nome .pdf o ficheiro não abria. */
+export const statementName = (name: string, type: string) => (type.startsWith('text/csv') ? name.replace(/\.pdf$/, '.csv') : name)
+
 export async function download(path: string, filename: string) {
   const res = await request(path)
-  const url = URL.createObjectURL(await res.blob())
+  const blob = await res.blob()
+  const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = filename
+  a.download = statementName(filename, blob.type)
   a.click()
-  URL.revokeObjectURL(url)
+  setTimeout(() => URL.revokeObjectURL(url), 10_000) // o Safari lê o ficheiro já depois do clique
 }
 
 // ---- tipos devolvidos pela API ----
