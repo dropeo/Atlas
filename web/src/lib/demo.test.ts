@@ -47,4 +47,12 @@ describe('demo', () => {
     expect(await check('Ana')).toEqual({ result: 'NO_MATCH', suggestedName: null })
     expect(await check('Sofia Costa')).toEqual({ result: 'NO_MATCH', suggestedName: null })
   })
+
+  it('neutraliza fórmulas e separadores no extrato CSV', async () => {
+    await pay(GERMAN, 10, '=HYPERLINK("http://x.test";"ver")')
+    const month = new Date().toISOString().slice(0, 7)
+    const csv = await (await call('ana', `/api/accounts/${(await account('SAVINGS')).id}/statement?month=${month}`)).text()
+    expect(csv).toContain(`"'=HYPERLINK(""http://x.test"";""ver"")"`)
+    expect(csv).toContain(';-10.00;')
+  })
 })

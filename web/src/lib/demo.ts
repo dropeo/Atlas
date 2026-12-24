@@ -156,9 +156,15 @@ function createTransfer(db: Db, user: string, b: { sourceAccountId: string; dest
   return t
 }
 
+// Descriptions are typed by users: quote separators and stop spreadsheets from running text as a formula
+const csvText = (s: string) => {
+  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s
+  return /[";\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
+}
+
 function statement(acc: Acc, month: string) {
   const rows = acc.movements.filter((m) => m.bookedAt.slice(0, 7) === month)
-  const lines = [t('Data;Descrição;Contraparte;Valor;Saldo', 'Date;Description;Counterparty;Amount;Balance'), ...rows.map((m) => [m.bookedAt.slice(0, 10), td(m.description), td(m.counterparty ?? ''), m.amount.toFixed(2), m.balanceAfter.toFixed(2)].join(';'))]
+  const lines = [t('Data;Descrição;Contraparte;Valor;Saldo', 'Date;Description;Counterparty;Amount;Balance'), ...rows.map((m) => [m.bookedAt.slice(0, 10), csvText(td(m.description)), csvText(td(m.counterparty ?? '')), m.amount.toFixed(2), m.balanceAfter.toFixed(2)].join(';'))]
   return new Response('﻿' + `${t('Extrato Atlas', 'Atlas statement')} · ${td(acc.name)} · ${acc.iban} · ${month}\n` + lines.join('\n'), { headers: { 'Content-Type': 'text/csv; charset=utf-8' } })
 }
 
