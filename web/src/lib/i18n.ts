@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { readSession, writeSession } from './storage'
 
 // PT/EN sem biblioteca: o texto fica junto do componente, t('pt', 'en').
 // A App subscreve useLang(), por isso mudar de idioma volta a desenhar toda a árvore.
@@ -9,7 +10,7 @@ const listeners = new Set<() => void>()
 
 // Cada visita abre em inglês; a troca para PT só dura enquanto o separador estiver aberto.
 function initial(): Lang {
-  return sessionStorage.getItem(KEY) === 'pt' ? 'pt' : 'en'
+  return readSession(KEY) === 'pt' ? 'pt' : 'en'
 }
 
 let lang: Lang = initial()
@@ -19,7 +20,7 @@ export const getLang = () => lang
 
 export function setLang(next: Lang) {
   lang = next
-  sessionStorage.setItem(KEY, next)
+  writeSession(KEY, next)
   document.documentElement.lang = next === 'pt' ? 'pt-BR' : 'en'
   listeners.forEach((l) => l())
 }

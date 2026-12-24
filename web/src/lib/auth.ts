@@ -1,5 +1,6 @@
 import { UserManager, WebStorageStateStore, type User } from 'oidc-client-ts'
 import { DEMO_USERS } from './demo'
+import { readSessionJson, writeSession } from './storage'
 
 const DEMO = import.meta.env.VITE_DEMO === 'true'
 const origin = window.location.origin
@@ -8,7 +9,7 @@ const b64url = (o: object) => btoa(JSON.stringify(o)).replace(/=+$/, '').replace
 
 // Demo build: no Keycloak. The session is an unsigned JWT kept in sessionStorage, decoded by demoFetch.
 class FakeUserManager {
-  private user: User | null = JSON.parse(sessionStorage.getItem('demo.user') ?? 'null')
+  private user: User | null = readSessionJson<User>('demo.user')
 
   async getUser() {
     return this.user
@@ -16,7 +17,7 @@ class FakeUserManager {
 
   async removeUser() {
     this.user = null
-    sessionStorage.removeItem('demo.user')
+    writeSession('demo.user', null)
   }
 
   async signinRedirect() {}
@@ -44,7 +45,7 @@ class FakeUserManager {
     const profile = { sub: username, preferred_username: username, name: user.fullName, iss: 'demo', aud: 'atlas-web', iat: now, exp: now + 8 * 3600 }
     const token = `${b64url({ alg: 'none', typ: 'JWT' })}.${b64url({ ...profile, realm_access: { roles: [user.role] } })}.`
     this.user = { access_token: token, token_type: 'Bearer', scope: 'openid profile', profile, expires_at: profile.exp, expired: false } as unknown as User
-    sessionStorage.setItem('demo.user', JSON.stringify(this.user))
+    writeSession('demo.user', JSON.stringify(this.user))
   }
 }
 
