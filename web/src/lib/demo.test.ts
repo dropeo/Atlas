@@ -55,6 +55,8 @@ describe('demo', () => {
     expect(await check('Ana Sofia Ribeiro')).toEqual({ result: 'MATCH', suggestedName: null })
     expect(await check('Ana Ribeiro')).toEqual({ result: 'CLOSE_MATCH', suggestedName: 'Ana Sofia Ribeiro' })
     expect(await check('Ana')).toEqual({ result: 'NO_MATCH', suggestedName: null })
+    expect(await check('Анна Рибейро')).toEqual({ result: 'NO_MATCH', suggestedName: null })
+    expect(await check('Ana Łukasz Ribeiro')).toEqual({ result: 'CLOSE_MATCH', suggestedName: 'Ana Sofia Ribeiro' })
     expect(await check('Sofia Costa')).toEqual({ result: 'NO_MATCH', suggestedName: null })
   })
 

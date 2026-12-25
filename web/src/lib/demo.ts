@@ -250,9 +250,9 @@ function route(db: Db, user: string, method: string, url: URL, body: Record<stri
     if (!acc) return { result: 'NOT_AVAILABLE', suggestedName: null } satisfies PayeeCheck
     const holder = DEMO_USERS[acc.owner!]?.fullName ?? 'Carla Matos'
     // Same rule as PayeeVerification in the core service: one shared word must not reveal who owns an IBAN
-    const names = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().split(/[^a-z]+/).filter((w) => w && !['da', 'de', 'do', 'das', 'dos', 'e'].includes(w))
+    const names = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().split(/[^\p{L}]+/u).filter((w) => w && !['da', 'de', 'do', 'das', 'dos', 'e'].includes(w))
     const given = names(String(body.name ?? '')), real = names(holder)
-    if (given.join(' ') === real.join(' ')) return { result: 'MATCH', suggestedName: null } satisfies PayeeCheck
+    if (given.length && given.join(' ') === real.join(' ')) return { result: 'MATCH', suggestedName: null } satisfies PayeeCheck
     if (given.length && given[0] === real[0] && given.at(-1) === real.at(-1)) return { result: 'CLOSE_MATCH', suggestedName: holder } satisfies PayeeCheck
     return { result: 'NO_MATCH', suggestedName: null } satisfies PayeeCheck
   }

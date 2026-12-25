@@ -49,11 +49,15 @@ public class PayeeVerification {
     static Result compare(String holder, String given) {
         List<String> a = tokens(holder);
         List<String> b = tokens(given);
+        // Sem letras para comparar não há confirmação possível: duas listas vazias não são o mesmo nome.
+        if (a.isEmpty() || b.isEmpty()) {
+            return new Result(Match.NO_MATCH, null);
+        }
         if (a.equals(b)) {
             return new Result(Match.MATCH, null);
         }
         // Primeiro e último nome iguais ("Ana Ribeiro" para "Ana Sofia Ribeiro") contam como quase igual.
-        boolean close = !b.isEmpty() && a.getFirst().equals(b.getFirst()) && a.getLast().equals(b.getLast());
+        boolean close = a.getFirst().equals(b.getFirst()) && a.getLast().equals(b.getLast());
         return close ? new Result(Match.CLOSE_MATCH, holder) : new Result(Match.NO_MATCH, null);
     }
 
@@ -61,7 +65,7 @@ public class PayeeVerification {
         String plain = Normalizer.normalize(name == null ? "" : name, Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "")
                 .toLowerCase(Locale.ROOT);
-        return Arrays.stream(plain.split("[^a-z]+"))
+        return Arrays.stream(plain.split("[^\\p{L}]+"))
                 .filter(t -> !t.isBlank() && !PARTICLES.contains(t))
                 .collect(Collectors.toList());
     }

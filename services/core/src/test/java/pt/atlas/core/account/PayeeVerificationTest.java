@@ -16,7 +16,11 @@ class PayeeVerificationTest {
             "João da Silva,     Joao Silva,        MATCH",
             "Ana Sofia Ribeiro, Ana Ribeiro,       CLOSE_MATCH",
             "Ana Sofia Ribeiro, Ana Costa,         NO_MATCH",
-            "Ana Sofia Ribeiro, Bruno Costa,       NO_MATCH"})
+            "Ana Sofia Ribeiro, Bruno Costa,       NO_MATCH",
+            "Ana Sofia Ribeiro, 123,               NO_MATCH",
+            "Иван Петров,       Иван Петров,       MATCH",
+            "Иван Петров,       Анна Смирнова,     NO_MATCH",
+            "Łukasz Nowak,      Ukasz Nowak,       NO_MATCH"})
     void comparesNamesIgnoringCaseAccentsAndParticles(String holder, String given, Match expected) {
         assertThat(PayeeVerification.compare(holder, given).result()).isEqualTo(expected);
     }
