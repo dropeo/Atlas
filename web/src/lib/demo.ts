@@ -101,8 +101,16 @@ function seed(): Db {
   return db
 }
 
-const load = (): Db => { try { return JSON.parse(localStorage.getItem(KEY)!) ?? seed() } catch { return seed() } }
-const save = (db: Db) => localStorage.setItem(KEY, JSON.stringify(db))
+let memory: Db | null = null // used when storage is blocked or full: the demo then lasts until the page is reloaded
+const load = (): Db => { if (memory) return memory; try { return JSON.parse(localStorage.getItem(KEY)!) ?? seed() } catch { return seed() } }
+const save = (db: Db) => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(db))
+    memory = null
+  } catch {
+    memory = db
+  }
+}
 
 class Problem { constructor(public status: number, public code: string, public detail: string, public fields?: Record<string, string>) {} }
 const fail = (status: number, code: string, detail: string, fields?: Record<string, string>): never => { throw new Problem(status, code, detail, fields) }

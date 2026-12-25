@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AdminAccount, AuditEntry, Me, PayeeCheck, Transfer } from './api'
 import { demoFetch } from './demo'
 
@@ -46,6 +46,21 @@ describe('demo', () => {
     expect(await check('Ana Ribeiro')).toEqual({ result: 'CLOSE_MATCH', suggestedName: 'Ana Sofia Ribeiro' })
     expect(await check('Ana')).toEqual({ result: 'NO_MATCH', suggestedName: null })
     expect(await check('Sofia Costa')).toEqual({ result: 'NO_MATCH', suggestedName: null })
+  })
+
+  it('continua a funcionar, em memória, com o armazenamento cheio ou bloqueado', async () => {
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('cheio', 'QuotaExceededError')
+    })
+    try {
+      const before = await account('SAVINGS')
+      expect((await pay(GERMAN, 100)).status).toBe('COMPLETED')
+      expect((await account('SAVINGS')).balance).toBe(before.balance - 100)
+    } finally {
+      full.mockRestore()
+    }
+    await account('SAVINGS') // volta a gravar no browser
+    expect(localStorage.length).toBe(1)
   })
 
   it('neutraliza fórmulas e separadores no extrato CSV', async () => {
