@@ -206,6 +206,24 @@ class TransferIT extends IntegrationTest {
     }
 
     @Test
+    void approvalDoesNotPayIntoAFrozenAccount() throws Exception {
+        Customer ana = newCustomer("Ana Teste");
+        Account from = openAccount(ana, "CURRENT", "8000.00");
+        Account to = openAccount(newCustomer("Rui Teste"), "CURRENT", "0");
+        String id = json.readTree(send(ana, UUID.randomUUID().toString(),
+                transferJson(from, to.iban(), "Rui Teste", "6000.00"), 201)).get("id").asString();
+        mvc.perform(post("/api/admin/accounts/{id}/freeze", to.id()).with(backoffice())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"note\":\"Suspeita de fraude\"}"))
+                .andExpect(jsonPath("$.status").value("FROZEN"));
+
+        mvc.perform(post("/api/admin/transfers/{id}/approve", id).with(backoffice()))
+                .andExpect(jsonPath("$.transfer.status").value("REJECTED"))
+                .andExpect(jsonPath("$.transfer.reasons[?(@.code == 'ACCOUNT_FROZEN_AT_REVIEW')]").exists());
+        assertThat(balance(from)).isEqualByComparingTo("8000.00");
+        assertThat(balance(to)).isEqualByComparingTo("0.00");
+    }
+
+    @Test
     void reviewerCanRejectWithANote() throws Exception {
         Customer ana = newCustomer("Ana Teste");
         Account from = openAccount(ana, "CURRENT", "9000.00");

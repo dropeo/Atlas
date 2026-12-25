@@ -184,7 +184,7 @@ public class TransferService {
         Account destination = locked.get(destRef.id());
         Customer customer = customers.findById(t.customerId()).orElseThrow();
 
-        Reason failure = !source.active() ? Reason.ACCOUNT_FROZEN_AT_REVIEW
+        Reason failure = !source.active() || !destination.active() ? Reason.ACCOUNT_FROZEN_AT_REVIEW
                 : !source.canPay(t.amount()) ? Reason.INSUFFICIENT_FUNDS_AT_REVIEW : null;
         if (failure != null) {
             transfers.decide(id, Transfer.REJECTED, null, staff, failure.label(), append(t.riskReasons(), failure));
