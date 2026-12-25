@@ -142,6 +142,7 @@ function createTransfer(db: Db, user: string, b: { sourceAccountId: string; dest
   if (Object.keys(fields).length) fail(400, 'VALIDATION', 'Dados inválidos', fields)
   if (dest === src.iban) fail(422, 'SAME_ACCOUNT', 'A conta de destino é igual à de origem')
   if (src.status === 'FROZEN') fail(422, 'ACCOUNT_FROZEN', 'Esta conta está bloqueada')
+  if (db.accounts.some((a) => a.iban === dest && a.status === 'FROZEN')) fail(422, 'DESTINATION_UNAVAILABLE', 'A conta de destino não pode receber transferências')
   if (src.balance < amount) fail(422, 'INSUFFICIENT_FUNDS', 'Saldo insuficiente')
   const now = Date.now(), mine = db.transfers.filter((t) => t.owner === user && t.status !== 'REJECTED')
   const isOwn = (to: string) => db.accounts.some((a) => a.iban === to && a.owner === user)
@@ -199,7 +200,8 @@ function route(db: Db, user: string, method: string, url: URL, body: Record<stri
       const src = db.accounts.find((a) => a.id === t.sourceAccountId)!
       t.decidedAt = new Date().toISOString()
       if (p[3] === 'approve') {
-        const why = src.status === 'FROZEN' ? 'ACCOUNT_FROZEN_AT_REVIEW' : src.balance < t.amount ? 'INSUFFICIENT_FUNDS_AT_REVIEW' : null
+        const frozen = src.status === 'FROZEN' || db.accounts.some((a) => a.iban === t.destinationIban && a.status === 'FROZEN')
+        const why = frozen ? 'ACCOUNT_FROZEN_AT_REVIEW' : src.balance < t.amount ? 'INSUFFICIENT_FUNDS_AT_REVIEW' : null
         if (why) { t.status = 'REJECTED'; t.reasons.push({ code: why, label: REASONS[why]! }); notify(db, t.owner, 'REJECTED', 'Transferência recusada', REASONS[why]!) } else settle(db, t)
         audit(db, user, why ? 'TRANSFER_REJECTED' : 'TRANSFER_APPROVED', t.id, why ?? `${t.amount.toFixed(2)} € → ${t.beneficiaryName}`)
       } else {

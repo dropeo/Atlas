@@ -39,6 +39,16 @@ describe('demo', () => {
     expect((await json<AdminAccount[]>('helena', '/api/admin/accounts')).find((a) => a.id === savings.id)?.balance).toBe(savings.balance)
   })
 
+  it('não deixa entrar dinheiro numa conta bloqueada, nem ao criar nem ao aprovar', async () => {
+    const bruno = (await json<Me>('bruno', '/api/me')).accounts[0]!
+    const held = await pay(bruno.iban, 1_500)
+    expect(held.status).toBe('PENDING_REVIEW')
+    await call('helena', `/api/admin/accounts/${bruno.id}/freeze`, { note: 'teste' })
+    expect(await pay(bruno.iban, 10)).toMatchObject({ code: 'DESTINATION_UNAVAILABLE' })
+    expect((await json<Transfer>('helena', `/api/admin/transfers/${held.id}/approve`, {})).status).toBe('REJECTED')
+    expect((await json<Me>('bruno', '/api/me')).accounts[0]!.balance).toBe(bruno.balance)
+  })
+
   it('só revela o nome do titular quando o primeiro e o último nome coincidem', async () => {
     const { iban } = await account('CURRENT')
     const check = (name: string) => json<PayeeCheck>('bruno', '/api/payees/verify', { iban, name })

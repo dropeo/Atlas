@@ -97,6 +97,7 @@ const ERRORS: Record<string, string> = {
   SAME_ACCOUNT: 'The destination account is the same as the source',
   ACCOUNT_FROZEN: 'This account is frozen',
   INSUFFICIENT_FUNDS: 'Insufficient balance',
+  DESTINATION_UNAVAILABLE: 'The destination account cannot receive transfers',
   FORBIDDEN: 'Not allowed',
   ALREADY_DECIDED: 'This transfer has already been decided',
 }
