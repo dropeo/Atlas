@@ -18,6 +18,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -248,6 +249,24 @@ class TransferIT extends IntegrationTest {
         assertThat(t.get("status").asString()).isEqualTo("REJECTED");
         assertThat(t.at("/reasons/0/code").asString()).isEqualTo("DAILY_LIMIT");
         assertThat(balance(from)).isEqualByComparingTo("20000.00");
+    }
+
+    @Test
+    void parallelTransfersFromTwoAccountsShareTheDailyLimit() throws Exception {
+        Customer ana = newCustomer("Ana Teste");
+        List<Account> own = List.of(openAccount(ana, "CURRENT", "20000.00"), openAccount(ana, "SAVINGS", "20000.00"));
+        // Beneficiários diferentes: sem conta em comum, nenhum bloqueio de contas punha estes pedidos em fila
+        List<Account> to = List.of(openAccount(newCustomer("Rui Teste"), "CURRENT", "0"),
+                openAccount(newCustomer("Eva Teste"), "CURRENT", "0"));
+        AtomicInteger turn = new AtomicInteger();
+
+        List<TransferService.Result> results = runInParallel(6, () -> {
+            int i = turn.getAndIncrement() % 2;
+            return service.create(ana, new TransferService.Request(own.get(i).id(), to.get(i).iban(), "X",
+                    new BigDecimal("6000.00"), "x"), UUID.randomUUID().toString());
+        });
+
+        assertThat(results).filteredOn(r -> !r.transfer().status().equals(Transfer.REJECTED)).hasSize(1);
     }
 
     @Test

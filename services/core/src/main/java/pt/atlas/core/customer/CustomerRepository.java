@@ -41,6 +41,14 @@ public class CustomerRepository {
                 .optional();
     }
 
+    /**
+     * Uma transferência de cada vez por cliente, seja qual for a conta de origem. NO KEY UPDATE em vez de
+     * UPDATE porque as chaves estrangeiras já seguram esta linha com KEY SHARE, e as duas bloqueavam-se.
+     */
+    public void lock(UUID id) {
+        jdbc.sql("SELECT 1 FROM customers WHERE id = ? FOR NO KEY UPDATE").param(id).query(Integer.class).single();
+    }
+
     public List<Customer> findAll() {
         return jdbc.sql("SELECT id, username, full_name, nif FROM customers ORDER BY full_name")
                 .query(Customer.class)

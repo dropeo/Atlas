@@ -124,6 +124,9 @@ public class TransferService {
             throw ApiException.unprocessable("INVALID_DESTINATION", "Não é possível transferir para esta conta");
         }
 
+        // Bloquear só as contas não chega: dois pedidos em simultâneo, de contas diferentes do mesmo cliente
+        // para beneficiários diferentes, liam ambos o total de hoje sem o outro e passavam juntos o limite diário.
+        customers.lock(customer.id());
         Map<UUID, Account> locked = lock(source.id(), destination.id());
         source = locked.get(source.id());
         destination = locked.get(destination.id());
