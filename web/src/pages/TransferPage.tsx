@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { api, ApiError, type Me, type PayeeCheck, type Transfer } from '../lib/api'
 import { eur, ibanGroups } from '../lib/format'
 import { isValidIban, normalizeIban } from '../lib/iban'
+import { paymentKey, type PaymentKey } from '../lib/paymentKey'
 import { useAsync } from '../lib/useAsync'
 import { reason, t, td } from '../lib/i18n'
 
@@ -57,7 +58,7 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [sending, setSending] = useState(false)
   const [result, setResult] = useState<Transfer | null>(null)
-  const idempotencyKey = useRef<string>('')
+  const payment = useRef<PaymentKey | null>(null)
 
   const source = me.accounts.find((a) => a.id === draft.sourceAccountId)
   const amount = Number(draft.amount.replace(',', '.'))
@@ -96,6 +97,15 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
     return Object.keys(errors).length === 0
   }
 
+  const request = () =>
+    JSON.stringify({
+      sourceAccountId: draft.sourceAccountId,
+      destinationIban: normalizeIban(draft.destinationIban),
+      beneficiaryName: draft.beneficiaryName.trim(),
+      amount: Number(amount.toFixed(2)),
+      description: draft.description.trim(),
+    })
+
   const toReview = async (e: FormEvent) => {
     e.preventDefault()
     setError(null)
@@ -110,24 +120,18 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
     } catch {
       setPayee(null)
     }
-    idempotencyKey.current = crypto.randomUUID()
     setStep('review')
   }
 
   const confirm = async () => {
     setSending(true)
+    payment.current = paymentKey(payment.current, request())
     setError(null)
     try {
       const transfer = await api<Transfer>('/api/transfers', {
         method: 'POST',
-        headers: { 'Idempotency-Key': idempotencyKey.current },
-        body: JSON.stringify({
-          sourceAccountId: draft.sourceAccountId,
-          destinationIban: normalizeIban(draft.destinationIban),
-          beneficiaryName: draft.beneficiaryName.trim(),
-          amount: Number(amount.toFixed(2)),
-          description: draft.description.trim(),
-        }),
+        headers: { 'Idempotency-Key': payment.current.key },
+        body: payment.current.request,
       })
       setResult(transfer)
       setStep('done')
@@ -141,6 +145,7 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
   }
 
   const restart = () => {
+    payment.current = null // um segundo pagamento igual, pedido de propósito, é outro pagamento
     setDraft((d) => ({ ...d, destinationIban: '', beneficiaryName: '', amount: '', description: '' }))
     setPayee(null)
     setResult(null)
