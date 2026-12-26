@@ -47,7 +47,8 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
   const history = useAsync(() => api<Transfer[]>('/api/transfers?limit=50'))
   const [step, setStep] = useState<Step>('form')
   const [draft, setDraft] = useState<Draft>({
-    sourceAccountId: me.accounts.find((a) => a.kind === 'CURRENT')?.id ?? me.accounts[0]?.id ?? '',
+    // Uma conta bloqueada não pode pagar: começar nela só dava erro no fim
+    sourceAccountId: (me.accounts.find((a) => a.kind === 'CURRENT' && a.status === 'ACTIVE') ?? me.accounts.find((a) => a.status === 'ACTIVE') ?? me.accounts[0])?.id ?? '',
     destinationIban: '',
     beneficiaryName: '',
     amount: '',
