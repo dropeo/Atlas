@@ -1,6 +1,9 @@
 // Mesma validação que o servidor (ISO 13616, mod 97), para avisar antes de enviar.
+// Países do espaço SEPA
 const LENGTHS: Record<string, number> = {
   PT: 25, ES: 24, FR: 27, DE: 22, IT: 27, NL: 18, BE: 16, IE: 22, LU: 20, AT: 20, CH: 21, GB: 22,
+  AD: 24, BG: 22, CY: 28, CZ: 24, DK: 18, EE: 20, FI: 18, GR: 27, HR: 21, HU: 28, IS: 26, LI: 21,
+  LT: 20, LV: 21, MC: 27, MT: 31, NO: 15, PL: 28, RO: 24, SE: 24, SI: 19, SK: 24, SM: 27, VA: 22,
 }
 
 export const normalizeIban = (raw: string) => raw.replace(/\s+/g, '').toUpperCase()
