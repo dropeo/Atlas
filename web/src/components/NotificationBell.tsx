@@ -39,8 +39,13 @@ export function NotificationBell() {
     const next = !open
     setOpen(next)
     if (next && inbox && inbox.unread > 0) {
-      await api('/api/notifications/read-all', { method: 'POST' }).catch(() => undefined)
-      setInbox({ ...inbox, unread: 0 })
+      try {
+        await api('/api/notifications/read-all', { method: 'POST' })
+        // Sobre o estado atual: entretanto pode ter chegado uma lista mais recente, que não se pode perder
+        setInbox((now) => now && { ...now, unread: 0 })
+      } catch {
+        /* continuam por ler: a contagem fica */
+      }
     }
   }
 
