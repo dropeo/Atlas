@@ -249,6 +249,7 @@ button, summary, .chip { user-select: none; -webkit-user-select: none; }
 
 /* ---------- formulários ---------- */
 .form { display: grid; gap: 16px; }
+fieldset.plain { display: contents; }
 .form label, .statement label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
 input, select { min-width: 0; height: 44px; border: 1px solid #d9d2c4; border-radius: var(--radius); padding: 0 13px; font: inherit; font-size: 16px; color: var(--ink); background: #fff; transition: border-color .15s ease, box-shadow .15s ease; }
 input:hover, select:hover { border-color: #c8bea9; }

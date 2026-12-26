@@ -57,6 +57,7 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
   const [payee, setPayee] = useState<PayeeCheck | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const [checking, setChecking] = useState(false)
   const [sending, setSending] = useState(false)
   const [result, setResult] = useState<Transfer | null>(null)
   const payment = useRef<PaymentKey | null>(null)
@@ -110,7 +111,9 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
   const toReview = async (e: FormEvent) => {
     e.preventDefault()
     setError(null)
-    if (!validate()) return
+    if (checking || !validate()) return
+    // Com os campos abertos durante a verificação, dava para trocar o IBAN e ver o resultado do anterior
+    setChecking(true)
     try {
       setPayee(
         await api<PayeeCheck>('/api/payees/verify', {
@@ -120,6 +123,8 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
       )
     } catch {
       setPayee(null)
+    } finally {
+      setChecking(false)
     }
     setStep('review')
   }
@@ -164,6 +169,7 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
 
       {step === 'form' && (
         <form className="card form" onSubmit={toReview} noValidate>
+          <fieldset className="plain" disabled={checking}>
           <label>
             {t('Conta de origem', 'From account')}
             <select value={draft.sourceAccountId} onChange={(e) => set('sourceAccountId')(e.target.value)}>
@@ -243,7 +249,8 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
               {fieldErrors.description && <span className="field-error">{fieldErrors.description}</span>}
             </label>
           </div>
-          <button className="button primary" type="submit">{t('Continuar', 'Continue')}</button>
+          <button className="button primary" type="submit">{checking ? t('Verificando…', 'Checking…') : t('Continuar', 'Continue')}</button>
+          </fieldset>
         </form>
       )}
 
