@@ -30,6 +30,11 @@ interface Db { accounts: Acc[]; transfers: Tx[]; notes: (Notification & { to: st
 
 const round = (n: number) => Math.round(n * 100) / 100
 const uid = () => crypto.randomUUID()
+// The day on the user's calendar, as on screen. The ISO date is in UTC: late on the 31st it is already the next month.
+const localDay = (iso: string) => {
+  const d = new Date(iso)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
 
 const mod97 = (s: string) => [...s.replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55))].reduce((r, d) => (r * 10 + Number(d)) % 97, 0)
 
@@ -172,8 +177,8 @@ const csvText = (s: string) => {
 }
 
 function statement(acc: Acc, month: string) {
-  const rows = acc.movements.filter((m) => m.bookedAt.slice(0, 7) === month)
-  const lines = [t('Data;Descrição;Contraparte;Valor;Saldo', 'Date;Description;Counterparty;Amount;Balance'), ...rows.map((m) => [m.bookedAt.slice(0, 10), csvText(td(m.description)), csvText(td(m.counterparty ?? '')), m.amount.toFixed(2), m.balanceAfter.toFixed(2)].join(';'))]
+  const rows = acc.movements.filter((m) => localDay(m.bookedAt).slice(0, 7) === month)
+  const lines = [t('Data;Descrição;Contraparte;Valor;Saldo', 'Date;Description;Counterparty;Amount;Balance'), ...rows.map((m) => [localDay(m.bookedAt), csvText(td(m.description)), csvText(td(m.counterparty ?? '')), m.amount.toFixed(2), m.balanceAfter.toFixed(2)].join(';'))]
   return new Response('﻿' + `${t('Extrato Atlas', 'Atlas statement')} · ${td(acc.name)} · ${acc.iban} · ${month}\n` + lines.join('\n'), { headers: { 'Content-Type': 'text/csv; charset=utf-8' } })
 }
 
@@ -237,14 +242,14 @@ function route(db: Db, user: string, method: string, url: URL, body: Record<stri
     for (let i = months - 1; i >= 0; i--) {
       const d = new Date(new Date().getFullYear(), new Date().getMonth() - i, 1)
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-      const ms = all.filter((m) => m.bookedAt.slice(0, 7) === key && !internal(m))
+      const ms = all.filter((m) => localDay(m.bookedAt).slice(0, 7) === key && !internal(m))
       out.push({ month: key, moneyIn: round(ms.filter((m) => m.amount > 0).reduce((s, m) => s + m.amount, 0)), moneyOut: round(-ms.filter((m) => m.amount < 0).reduce((s, m) => s + m.amount, 0)) })
     }
     return out
   }
   if (p[0] === 'accounts') {
     const acc = myAccounts.find((a) => a.id === p[1]) ?? fail(404, 'ACCOUNT_NOT_FOUND', 'Conta não encontrada')
-    if (p[2] === 'statement') return statement(acc, q('month') ?? new Date().toISOString().slice(0, 7))
+    if (p[2] === 'statement') return statement(acc, q('month') ?? localDay(new Date().toISOString()).slice(0, 7))
     const size = Number(q('size') ?? 20), page = Number(q('page') ?? 0)
     return [...acc.movements].reverse().slice(page * size, page * size + size)
   }

@@ -77,7 +77,7 @@ describe('demo', () => {
 
   it('neutraliza fórmulas e separadores no extrato CSV', async () => {
     await pay(GERMAN, 10, '=HYPERLINK("http://x.test";"ver")')
-    const month = new Date().toISOString().slice(0, 7)
+    const month = new Intl.DateTimeFormat('sv', { year: 'numeric', month: '2-digit' }).format(new Date())
     const csv = await (await call('ana', `/api/accounts/${(await account('SAVINGS')).id}/statement?month=${month}`)).text()
     expect(csv).toContain(`"'=HYPERLINK(""http://x.test"";""ver"")"`)
     expect(csv).toContain(';-10.00;')
@@ -90,5 +90,20 @@ describe('demo', () => {
     expect(await month()).toEqual(before)
     await json('ana', '/api/transfers', { sourceAccountId: (await account('SAVINGS')).id, destinationIban: GERMAN, beneficiaryName: 'Ana Sofia Ribeiro', amount: 50, description: 'teste' })
     expect((await month()).moneyOut).toBeCloseTo(before.moneyOut + 50, 2)
+  })
+
+  it('põe um movimento da noite do dia 31 no mês em que o utilizador o fez', async () => {
+    const zone = process.env.TZ
+    process.env.TZ = 'America/Sao_Paulo'
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-08-01T01:30:00Z') }) // 31 de julho, 22:30
+    try {
+      await pay(GERMAN, 12, 'noite de 31')
+      const csv = await (await call('ana', `/api/accounts/${(await account('SAVINGS')).id}/statement?month=2026-07`)).text()
+      expect(csv).toContain('2026-07-31;noite de 31;')
+    } finally {
+      vi.useRealTimers()
+      if (zone === undefined) delete process.env.TZ
+      else process.env.TZ = zone
+    }
   })
 })
