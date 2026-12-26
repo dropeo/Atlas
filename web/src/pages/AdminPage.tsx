@@ -147,18 +147,31 @@ function ReviewQueue({ onChange }: { onChange: () => void }) {
 
 function Accounts() {
   const accounts = useAsync(() => api<AdminAccount[]>('/api/admin/accounts'))
+  const [busy, setBusy] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
   const toggle = async (a: AdminAccount) => {
     const freezing = a.status === 'ACTIVE'
     const note = window.prompt(freezing ? tr('Motivo do bloqueio:', 'Reason for freezing:') : tr('Motivo do desbloqueio:', 'Reason for unfreezing:'))
     if (note === null) return
-    await api(`/api/admin/accounts/${a.id}/${freezing ? 'freeze' : 'unfreeze'}`, {
-      method: 'POST',
-      body: JSON.stringify({ note }),
-    })
-    accounts.reload()
+    setBusy(a.id)
+    setError(null)
+    try {
+      await api(`/api/admin/accounts/${a.id}/${freezing ? 'freeze' : 'unfreeze'}`, {
+        method: 'POST',
+        body: JSON.stringify({ note }),
+      })
+      accounts.reload()
+    } catch (e) {
+      // Sem aviso, quem bloqueou uma conta suspeita ficava a pensar que ela estava bloqueada
+      const why = e instanceof ApiError ? e.message : tr('Erro de ligação', 'Connection error')
+      setError(`${freezing ? tr('A conta não foi bloqueada', 'The account was not frozen') : tr('A conta não foi desbloqueada', 'The account was not unfrozen')}: ${why}`)
+    } finally {
+      setBusy(null)
+    }
   }
   return (
     <section className="card">
+      {error && <div className="notice error" role="alert">{error}</div>}
       <table className="table">
         <thead>
           <tr><th>{tr('Titular', 'Holder')}</th><th>{tr('Conta', 'Account')}</th><th>IBAN</th><th className="num">{tr('Saldo', 'Balance')}</th><th>{tr('Estado', 'Status')}</th><th /></tr>
@@ -172,7 +185,7 @@ function Accounts() {
               <td className="num">{eur(a.balance)}</td>
               <td>{a.status === 'ACTIVE' ? <span className="pill ok">{tr('Ativa', 'Active')}</span> : <span className="pill bad">{tr('Bloqueada', 'Frozen')}</span>}</td>
               <td className="num">
-                <button className="link-button" onClick={() => toggle(a)}>{a.status === 'ACTIVE' ? tr('Bloquear', 'Freeze') : tr('Desbloquear', 'Unfreeze')}</button>
+                <button className="link-button" disabled={busy === a.id} onClick={() => toggle(a)}>{a.status === 'ACTIVE' ? tr('Bloquear', 'Freeze') : tr('Desbloquear', 'Unfreeze')}</button>
               </td>
             </tr>
           ))}
