@@ -27,4 +27,14 @@ describe('AccountPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Mês inválido')
     expect(screen.getByText('Descarregar PDF')).toBeEnabled()
   })
+
+  it('só diz que copiou o IBAN quando copiou mesmo', async () => {
+    const writeText = vi.fn().mockRejectedValueOnce(new DOMException('negado', 'NotAllowedError')).mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    open()
+    fireEvent.click(screen.getByTitle('Copiar IBAN'))
+    expect(await screen.findByText('não foi possível copiar')).toBeInTheDocument()
+    fireEvent.click(screen.getByTitle('Copiar IBAN'))
+    expect(await screen.findByText('copiado ✓')).toBeInTheDocument()
+  })
 })

@@ -20,7 +20,7 @@ export function AccountPage({ me }: { me: Me }) {
   const { id } = useParams()
   const account = me.accounts.find((a) => a.id === id)
   const [page, setPage] = useState(0)
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState<'no' | 'yes' | 'failed'>('no')
   const [downloading, setDownloading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const months = lastMonths(6)
@@ -40,9 +40,13 @@ export function AccountPage({ me }: { me: Me }) {
   }
 
   const copy = async () => {
-    await navigator.clipboard.writeText(account.iban)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1500)
+    try {
+      await navigator.clipboard.writeText(account.iban)
+      setCopied('yes')
+    } catch {
+      setCopied('failed') // sem HTTPS ou sem permissão não há área de transferência
+    }
+    setTimeout(() => setCopied('no'), 2500)
   }
 
   const statement = async () => {
@@ -65,7 +69,7 @@ export function AccountPage({ me }: { me: Me }) {
           <p className="eyebrow">{td(account.name)}</p>
           <p className="hero-amount">{eur(account.balance)}</p>
           <button className="iban" onClick={copy} title={t('Copiar IBAN', 'Copy IBAN')}>
-            {ibanGroups(account.iban)} <span className="muted small">{copied ? t('copiado ✓', 'copied ✓') : t('copiar', 'copy')}</span>
+            {ibanGroups(account.iban)} <span className="muted small">{copied === 'yes' ? t('copiado ✓', 'copied ✓') : copied === 'failed' ? t('não foi possível copiar', 'could not copy') : t('copiar', 'copy')}</span>
           </button>
         </div>
         <div className="statement">
