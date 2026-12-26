@@ -227,10 +227,17 @@ function route(db: Db, user: string, method: string, url: URL, body: Record<stri
   if (p[0] === 'me' && !p[1]) return { username: user, fullName: DEMO_USERS[user]!.fullName, totalBalance: round(myAccounts.reduce((s, a) => s + a.balance, 0)), accounts: myAccounts.map(strip) }
   if (p[0] === 'me' && p[1] === 'summary') {
     const months = Number(q('months') ?? 6), out = []
+    // Moving money between your own accounts is not income or spending. post() writes both sides one after
+    // the other, so the other side is the neighbouring id; the name typed as beneficiary proves nothing.
+    const all = myAccounts.flatMap((a) => a.movements), byId = new Map(all.map((m) => [m.id, m]))
+    const internal = (m: Movement) => m.kind === 'TRANSFER' && [m.id - 1, m.id + 1].some((id) => {
+      const other = byId.get(id)
+      return other?.kind === 'TRANSFER' && other.bookedAt === m.bookedAt && other.amount === -m.amount
+    })
     for (let i = months - 1; i >= 0; i--) {
       const d = new Date(new Date().getFullYear(), new Date().getMonth() - i, 1)
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-      const ms = myAccounts.flatMap((a) => a.movements).filter((m) => m.bookedAt.slice(0, 7) === key && !(m.kind === 'TRANSFER' && myAccounts.some((a) => a.name !== '' && m.counterparty === DEMO_USERS[user]!.fullName)))
+      const ms = all.filter((m) => m.bookedAt.slice(0, 7) === key && !internal(m))
       out.push({ month: key, moneyIn: round(ms.filter((m) => m.amount > 0).reduce((s, m) => s + m.amount, 0)), moneyOut: round(-ms.filter((m) => m.amount < 0).reduce((s, m) => s + m.amount, 0)) })
     }
     return out

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { AdminAccount, AuditEntry, Me, PayeeCheck, Transfer } from './api'
+import type { AdminAccount, AuditEntry, Me, MonthTotals, PayeeCheck, Transfer } from './api'
 import { demoFetch } from './demo'
 
 const GERMAN = 'DE89370400440532013000'
@@ -81,5 +81,14 @@ describe('demo', () => {
     const csv = await (await call('ana', `/api/accounts/${(await account('SAVINGS')).id}/statement?month=${month}`)).text()
     expect(csv).toContain(`"'=HYPERLINK(""http://x.test"";""ver"")"`)
     expect(csv).toContain(';-10.00;')
+  })
+
+  it('decide pelas contas, e não pelo nome escrito, o que é passar dinheiro entre contas próprias', async () => {
+    const month = async () => (await json<MonthTotals[]>('ana', '/api/me/summary?months=1'))[0]!
+    const before = await month()
+    await pay((await account('CURRENT')).iban, 100) // para si própria, com outro nome no beneficiário
+    expect(await month()).toEqual(before)
+    await json('ana', '/api/transfers', { sourceAccountId: (await account('SAVINGS')).id, destinationIban: GERMAN, beneficiaryName: 'Ana Sofia Ribeiro', amount: 50, description: 'teste' })
+    expect((await month()).moneyOut).toBeCloseTo(before.moneyOut + 50, 2)
   })
 })
