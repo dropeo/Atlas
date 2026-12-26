@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { api, download, type Me, type Movement } from '../lib/api'
+import { api, ApiError, download, type Me, type Movement } from '../lib/api'
 import { eur, ibanGroups, monthLong } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import { MovementList } from '../components/MovementList'
@@ -21,6 +21,8 @@ export function AccountPage({ me }: { me: Me }) {
   const account = me.accounts.find((a) => a.id === id)
   const [page, setPage] = useState(0)
   const [copied, setCopied] = useState(false)
+  const [downloading, setDownloading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const months = lastMonths(6)
   const [month, setMonth] = useState(months[0]!)
   const movements = useAsync(
@@ -41,6 +43,18 @@ export function AccountPage({ me }: { me: Me }) {
     await navigator.clipboard.writeText(account.iban)
     setCopied(true)
     setTimeout(() => setCopied(false), 1500)
+  }
+
+  const statement = async () => {
+    setDownloading(true)
+    setError(null)
+    try {
+      await download(`/api/accounts/${account.id}/statement?month=${month}`, `${t('extrato', 'statement')}-atlas-${month}.pdf`)
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : t('Não foi possível descarregar o extrato', 'The statement could not be downloaded'))
+    } finally {
+      setDownloading(false)
+    }
   }
 
   return (
@@ -64,11 +78,13 @@ export function AccountPage({ me }: { me: Me }) {
             </select>
             <button
               className="button"
-              onClick={() => download(`/api/accounts/${account.id}/statement?month=${month}`, `${t('extrato', 'statement')}-atlas-${month}.pdf`)}
+              onClick={statement}
+              disabled={downloading}
             >
               {t('Descarregar PDF', 'Download PDF')}
             </button>
           </div>
+          {error && <p className="field-error" role="alert">{error}</p>}
         </div>
       </section>
 
