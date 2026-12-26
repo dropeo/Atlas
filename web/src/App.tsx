@@ -52,7 +52,10 @@ function CustomerApp({ name }: { name: string }) {
 
   useEffect(() => {
     api<Me>('/api/me')
-      .then(setMe)
+      .then((data) => {
+        setMe(data)
+        setError(null) // o aviso de uma falha passageira não pode ficar por cima dos dados novos
+      })
       .catch((e) => setError(e instanceof ApiError ? e.message : t('Erro ao carregar', 'Could not load')))
   }, [tick])
 
