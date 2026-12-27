@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { api, ApiError, download, type Me, type Movement } from '../lib/api'
 import { eur, ibanGroups, monthLong } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
+import { LoadError } from '../components/LoadError'
 import { MovementList } from '../components/MovementList'
 import { t, td } from '../lib/i18n'
 
@@ -94,7 +95,7 @@ export function AccountPage({ me }: { me: Me }) {
 
       <section className="card">
         <h2>{t('Movimentos', 'Activity')}</h2>
-        {movements.data ? <MovementList items={movements.data} showBalance /> : <div className="skeleton" style={{ height: 400 }} />}
+        {movements.data ? <MovementList items={movements.data} showBalance /> : movements.error ? <LoadError retry={movements.reload} /> : <div className="skeleton" style={{ height: 400 }} />}
         <div className="pager">
           <button className="button" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>{t('Mais recentes', 'Newer')}</button>
           <button className="button" disabled={(movements.data?.length ?? 0) < PAGE} onClick={() => setPage((p) => p + 1)}>

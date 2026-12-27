@@ -4,6 +4,7 @@ import { eur, ibanGroups } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import { t, td } from '../lib/i18n'
 import { MonthlyChart } from '../components/MonthlyChart'
+import { LoadError } from '../components/LoadError'
 import { MovementList } from '../components/MovementList'
 
 export function Dashboard({ me }: { me: Me }) {
@@ -51,7 +52,7 @@ export function Dashboard({ me }: { me: Me }) {
               </span>
             )}
           </header>
-          {summary.data ? <MonthlyChart data={summary.data} /> : <div className="skeleton" style={{ height: 240 }} />}
+          {summary.data ? <MonthlyChart data={summary.data} /> : summary.error ? <LoadError retry={summary.reload} /> : <div className="skeleton" style={{ height: 240 }} />}
           <p className="muted small">{t('Transferências entre as suas contas não contam como entradas ou saídas.', 'Transfers between your own accounts do not count as money in or out.')}</p>
         </section>
 
@@ -60,7 +61,7 @@ export function Dashboard({ me }: { me: Me }) {
             <h2>{t('Últimos movimentos', 'Recent activity')}</h2>
             {main && <Link to={`/contas/${main.id}`} className="small">{t('Ver todos', 'See all')}</Link>}
           </header>
-          {recent.data ? <MovementList items={recent.data} /> : <div className="skeleton" style={{ height: 240 }} />}
+          {recent.data ? <MovementList items={recent.data} /> : recent.error ? <LoadError retry={recent.reload} /> : <div className="skeleton" style={{ height: 240 }} />}
         </section>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { api, type Transfer } from '../lib/api'
 import { dateTime, eur, ibanGroups } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
+import { LoadError } from '../components/LoadError'
 import { reason, t, td } from '../lib/i18n'
 
 export const STATUS_LABEL = (s: Transfer['status']) =>
@@ -16,7 +17,8 @@ export function TransfersPage() {
     <div className="page">
       <h1>{t('Histórico de transferências', 'Transfer history')}</h1>
       <section className="card">
-        {!transfers.data && <div className="skeleton" style={{ height: 300 }} />}
+        {transfers.error && <LoadError retry={transfers.reload} />}
+        {!transfers.data && !transfers.error && <div className="skeleton" style={{ height: 300 }} />}
         {transfers.data?.length === 0 && <p className="muted">{t('Ainda não fez transferências.', 'You have not made any transfers yet.')}</p>}
         {!!transfers.data?.length && (
           <table className="table stack">
