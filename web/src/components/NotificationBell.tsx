@@ -35,8 +35,17 @@ export function NotificationBell() {
     const close = (e: MouseEvent) => {
       if (panel.current && !panel.current.contains(e.target as Node)) setOpen(false)
     }
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      panel.current?.querySelector('button')?.focus()
+    }
     document.addEventListener('mousedown', close)
-    return () => document.removeEventListener('mousedown', close)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      document.removeEventListener('keydown', escape)
+    }
   }, [open])
 
   const toggle = async () => {

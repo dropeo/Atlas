@@ -29,4 +29,15 @@ describe('NotificationBell', () => {
     await act(async () => done())
     expect(screen.getByText('Segunda')).toBeInTheDocument()
   })
+
+  it('fecha com Escape e devolve o foco ao sino', async () => {
+    vi.mocked(api).mockResolvedValue({ unread: 0, items: [] } as never)
+    render(<NotificationBell />)
+    const bell = screen.getByRole('button')
+    await act(async () => void fireEvent.click(bell))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(bell).toHaveFocus()
+  })
 })
