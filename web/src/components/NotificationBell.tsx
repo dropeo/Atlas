@@ -17,11 +17,15 @@ export function NotificationBell() {
         .then((data) => active && setInbox(data))
         .catch(() => undefined)
     load()
-    const id = setInterval(load, POLL_MS)
+    // Com o separador escondido ninguém vê a contagem: para, e volta a ler assim que reaparece
+    const refresh = () => { if (!document.hidden) load() }
+    const id = setInterval(refresh, POLL_MS)
+    document.addEventListener('visibilitychange', refresh)
     window.addEventListener('atlas:refresh', load)
     return () => {
       active = false
       clearInterval(id)
+      document.removeEventListener('visibilitychange', refresh)
       window.removeEventListener('atlas:refresh', load)
     }
   }, [])
