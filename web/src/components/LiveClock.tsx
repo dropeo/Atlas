@@ -34,7 +34,7 @@ export function LiveClock({ now: initial }: { now?: Date }) {
   return (
     <div
       className="live"
-      role="status"
+      role="img"
       aria-label={
         weather && condition
           ? `${weather.city}, ${clock(now)}, ${weather.temperature} ${t('graus', 'degrees')}, ${condition.label}`

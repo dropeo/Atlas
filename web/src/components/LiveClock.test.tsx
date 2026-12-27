@@ -22,7 +22,7 @@ describe('LiveClock', () => {
     expect(await screen.findByText('Porto')).toBeInTheDocument()
     expect(screen.getByText('14°')).toBeInTheDocument()
     expect(screen.getByText('☁')).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveAccessibleName('Porto, 09:41:07, 14 graus, Nublado')
+    expect(screen.getByRole('img')).toHaveAccessibleName('Porto, 09:41:07, 14 graus, Nublado')
   })
 
   it('avança todos os segundos', async () => {
