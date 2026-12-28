@@ -17,7 +17,10 @@ public final class Iban {
             Map.entry("HR", 21), Map.entry("HU", 28), Map.entry("IS", 26), Map.entry("LI", 21),
             Map.entry("LT", 20), Map.entry("LV", 21), Map.entry("MC", 27), Map.entry("MT", 31),
             Map.entry("NO", 15), Map.entry("PL", 28), Map.entry("RO", 24), Map.entry("SE", 24),
-            Map.entry("SI", 19), Map.entry("SK", 24), Map.entry("SM", 27), Map.entry("VA", 22));
+            Map.entry("SI", 19), Map.entry("SK", 24), Map.entry("SM", 27), Map.entry("VA", 22),
+            // Entraram no SEPA em 2024 e 2025
+            Map.entry("AL", 28), Map.entry("MD", 24), Map.entry("ME", 22), Map.entry("MK", 19),
+            Map.entry("RS", 22));
 
     private static final Pattern SHAPE = Pattern.compile("[A-Z]{2}[0-9]{2}[A-Z0-9]+");
     private static final Pattern PT_BBAN = Pattern.compile("[0-9]{21}");

@@ -25,7 +25,12 @@ class IbanTest {
             "GR1601101250000000012300695",
             "RO49AAAA1B31007593840000",
             "CZ6508000000192000145399",
-            "MT84MALT011000012345MTLCAST001S"})
+            "MT84MALT011000012345MTLCAST001S",
+            "AL47212110090000000235698741",
+            "MD24AG000225100013104168",
+            "ME25505000012345678951",
+            "MK07250120000058984",
+            "RS35260005601001611379"})
     void acceptsValidIbans(String iban) {
         assertThat(Iban.isValid(iban)).isTrue();
     }
