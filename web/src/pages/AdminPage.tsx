@@ -176,6 +176,7 @@ function Accounts() {
   return (
     <section className="card">
       {error && <div className="notice error" role="alert">{error}</div>}
+      {accounts.error && <LoadError retry={accounts.reload} />}
       <table className="table">
         <thead>
           <tr><th>{tr('Titular', 'Holder')}</th><th>{tr('Conta', 'Account')}</th><th>IBAN</th><th className="num">{tr('Saldo', 'Balance')}</th><th>{tr('Estado', 'Status')}</th><th /></tr>
@@ -204,6 +205,7 @@ function Audit() {
   return (
     <section className="card">
       <p className="muted small">{tr('Registro só de escrita: a base de dados recusa alterações e remoções.', 'Append-only log: the database refuses updates and deletes.')}</p>
+      {log.error && <LoadError retry={log.reload} />}
       <table className="table">
         <thead>
           <tr><th>{tr('Quando', 'When')}</th><th>{tr('Quem', 'Who')}</th><th>{tr('Ação', 'Action')}</th><th>{tr('Alvo', 'Target')}</th><th>{tr('Detalhes', 'Details')}</th></tr>
@@ -229,6 +231,7 @@ function Ledger() {
   const r = report.data
   return (
     <section className="card">
+      {report.error && <LoadError retry={report.reload} />}
       {r && (
         <>
           <div className={`notice ${r.balanced ? 'ok' : 'error'}`}>

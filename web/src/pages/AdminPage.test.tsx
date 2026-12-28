@@ -21,6 +21,14 @@ describe('AdminPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('A conta não foi bloqueada: Ocorreu um erro inesperado')
   })
 
+  it.each([['Contas', '/accounts'], ['Auditoria', '/audit'], ['Reconciliação', '/reconciliation']])('avisa quando o separador %s não carrega', async (tab, path) => {
+    vi.mocked(api).mockImplementation((url) =>
+      (url.includes(path) ? Promise.reject(new Error('rede')) : Promise.resolve(url.endsWith('/overview') ? null : [])) as never)
+    render(<AdminPage />)
+    fireEvent.click(screen.getByRole('tab', { name: tab }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar.')
+  })
+
   it('distingue uma fila vazia de uma fila que não carregou', async () => {
     let up = false
     vi.mocked(api).mockImplementation((path) =>
