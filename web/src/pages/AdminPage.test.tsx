@@ -20,4 +20,16 @@ describe('AdminPage', () => {
     fireEvent.click(await screen.findByText('Bloquear'))
     expect(await screen.findByRole('alert')).toHaveTextContent('A conta não foi bloqueada: Ocorreu um erro inesperado')
   })
+
+  it('distingue uma fila vazia de uma fila que não carregou', async () => {
+    let up = false
+    vi.mocked(api).mockImplementation((path) =>
+      (path.includes('PENDING_REVIEW') && !up ? Promise.reject(new Error('rede')) : Promise.resolve(path.endsWith('/overview') ? null : [])) as never)
+    render(<AdminPage />)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar.')
+    expect(screen.queryByText('Nada para analisar.')).not.toBeInTheDocument()
+    up = true
+    fireEvent.click(screen.getByText('Tentar novamente'))
+    expect(await screen.findByText('Nada para analisar.')).toBeInTheDocument()
+  })
 })

@@ -10,6 +10,7 @@ import {
 } from '../lib/api'
 import { dateTime, eur, ibanGroups } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
+import { LoadError } from '../components/LoadError'
 import { StatusPill } from './TransfersPage'
 import { locale, reason, t as tr, td } from '../lib/i18n'
 
@@ -99,6 +100,8 @@ function ReviewQueue({ onChange }: { onChange: () => void }) {
       {error && <div className="notice error" role="alert">{error}</div>}
       <section className="card">
         <h2>{tr('Aguardam decisão', 'Awaiting decision')}</h2>
+        {/* Uma fila vazia e uma fila que não carregou pareciam iguais: ninguém dava pelas transferências à espera */}
+        {queue.error && <LoadError retry={queue.reload} />}
         {queue.data?.length === 0 && <p className="muted">{tr('Nada para analisar.', 'Nothing to review.')}</p>}
         <ul className="queue">
           {queue.data?.map(({ transfer: t, customer }) => (
@@ -124,6 +127,7 @@ function ReviewQueue({ onChange }: { onChange: () => void }) {
       </section>
       <section className="card">
         <h2>{tr('Atividade recente', 'Recent activity')}</h2>
+        {recent.error && <LoadError retry={recent.reload} />}
         <table className="table">
           <thead>
             <tr><th>{tr('Data', 'Date')}</th><th>{tr('Cliente', 'Customer')}</th><th>{tr('Beneficiário', 'Beneficiary')}</th><th className="num">{tr('Valor', 'Amount')}</th><th>{tr('Estado', 'Status')}</th></tr>
