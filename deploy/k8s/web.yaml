@@ -48,6 +48,15 @@ spec:
   ports:
     - { name: http, port: 8080, targetPort: http }
 ---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: web
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app: web }
+---
 # O nginx da imagem web procura "keycloak"; aqui esse nome aponta para o Keycloak do cluster.
 apiVersion: v1
 kind: Service
