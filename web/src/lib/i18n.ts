@@ -52,15 +52,20 @@ const DATA: Record<string, string> = {
   'Dinheiro recebido': 'Money received',
   'Transferência em análise': 'Transfer under review',
   'Transferência recusada': 'Transfer declined',
+  'Transferência não efetuada': 'Transfer not made',
   'Ultrapassa o limite diário de transferências': 'Exceeds the daily transfer limit',
   'Saldo insuficiente no momento da aprovação': 'Insufficient balance at approval time',
   'Conta bloqueada no momento da aprovação': 'Account frozen at approval time',
 }
 
 const PATTERNS: [RegExp, string][] = [
-  [/^(.+) € para (.+) aguarda verificação$/, '€$1 to $2 is awaiting review'],
-  [/^(.+) € para (.+)$/, '€$1 to $2'],
-  [/^(.+) € de (.+)$/, '€$1 from $2'],
+  // \s: o serviço de notificações separa o € com um espaço que não quebra
+  [/^(.+)\s€ para (.+) aguarda (?:verificação|validação da equipa de segurança\.)$/, '€$1 to $2 is awaiting review'],
+  [/^(.+)\s€ para (.+) foi recusada\. O dinheiro não saiu da sua conta\.$/, '€$1 to $2 was declined. The money did not leave your account.'],
+  [/^(.+)\s€ para (.+)$/, '€$1 to $2'],
+  [/^(.+)\s€ de (.+)$/, '€$1 from $2'],
+  [/^Recebeu (.+)\s€$/, 'You received €$1'],
+  [/^De (.+?) · (.+)$/, 'From $1 · $2'],
   [/^Renda · (.+)$/, 'Rent · $1'],
   [/^Débito direto · (.+)$/, 'Direct debit · $1'],
 ]

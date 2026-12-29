@@ -21,6 +21,16 @@ describe('i18n', () => {
     expect(td('Continente')).toBe('Continente')
   })
 
+  it('translates the texts of the notifications service', () => {
+    setLang('en')
+    expect(td('12,50\u00a0€ para Bruno Costa · Jantar')).toBe('€12,50 to Bruno Costa · Jantar')
+    expect(td('Recebeu 12,50\u00a0€')).toBe('You received €12,50')
+    expect(td('De Ana Ribeiro · Jantar')).toBe('From Ana Ribeiro · Jantar')
+    expect(td('12,50\u00a0€ para Bruno Costa aguarda validação da equipa de segurança.')).toBe('€12,50 to Bruno Costa is awaiting review')
+    expect(td('12,50\u00a0€ para Bruno Costa foi recusada. O dinheiro não saiu da sua conta.')).toBe('€12,50 to Bruno Costa was declined. The money did not leave your account.')
+    expect(td('Transferência não efetuada')).toBe('Transfer not made')
+  })
+
   it('maps risk reasons and API errors by code', () => {
     setLang('en')
     expect(reason({ code: 'LARGE_AMOUNT', label: 'Valor elevado' })).toBe('Large amount')
