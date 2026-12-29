@@ -100,6 +100,17 @@ const ERRORS: Record<string, string> = {
   DESTINATION_UNAVAILABLE: 'The destination account cannot receive transfers',
   FORBIDDEN: 'Not allowed',
   ALREADY_DECIDED: 'This transfer has already been decided',
+  // Códigos do serviço core (ApiErrors, TransferService, AccountController)
+  VALIDATION_FAILED: 'Some fields are not valid',
+  INVALID_IBAN: 'The destination IBAN is not valid',
+  INVALID_DESTINATION: 'Transfers to this account are not possible',
+  INVALID_MONTH: 'Invalid month',
+  INVALID_PARAMETER: 'Invalid request',
+  MALFORMED_BODY: 'Invalid request',
+  IDEMPOTENCY_KEY_REUSED: 'This payment key was already used for another request',
+  NOT_PENDING: 'This transfer is no longer awaiting review',
+  NOT_A_CUSTOMER: 'This user has no customer record',
+  INTERNAL_ERROR: 'Something went wrong on the server',
 }
 
 /** Mensagem de erro da API pelo código, no idioma atual. */

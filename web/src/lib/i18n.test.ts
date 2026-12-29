@@ -26,5 +26,7 @@ describe('i18n', () => {
     expect(reason({ code: 'LARGE_AMOUNT', label: 'Valor elevado' })).toBe('Large amount')
     expect(reason({ code: 'NEW_RULE', label: 'Regra nova' })).toBe('Regra nova')
     expect(apiError('INSUFFICIENT_FUNDS', 'Saldo insuficiente')).toBe('Insufficient balance')
+    expect(apiError('NOT_PENDING', 'A transferência não está pendente de análise')).toBe('This transfer is no longer awaiting review')
+    expect(apiError('NEW_CODE', 'Texto do servidor')).toBe('Texto do servidor')
   })
 })
