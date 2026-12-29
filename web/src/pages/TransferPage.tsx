@@ -162,9 +162,9 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
     <div className="page narrow">
       <h1>{t('Transferir', 'Transfer')}</h1>
       <ol className="steps" aria-label={t('Passos', 'Steps')}>
-        <li className={step === 'form' ? 'current' : 'past'}>{t('Dados', 'Details')}</li>
-        <li className={step === 'review' ? 'current' : step === 'done' ? 'past' : ''}>{t('Confirmar', 'Confirm')}</li>
-        <li className={step === 'done' ? 'current' : ''}>{t('Concluído', 'Done')}</li>
+        <li className={step === 'form' ? 'current' : 'past'} aria-current={step === 'form' ? 'step' : undefined}>{t('Dados', 'Details')}</li>
+        <li className={step === 'review' ? 'current' : step === 'done' ? 'past' : ''} aria-current={step === 'review' ? 'step' : undefined}>{t('Confirmar', 'Confirm')}</li>
+        <li className={step === 'done' ? 'current' : ''} aria-current={step === 'done' ? 'step' : undefined}>{t('Concluído', 'Done')}</li>
       </ol>
 
       {step === 'form' && (
@@ -182,7 +182,7 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
           </label>
 
           {suggestions.length > 0 && (
-            <div className="chips" aria-label={t('Destinatários frequentes', 'Frequent recipients')}>
+            <div className="chips" role="group" aria-label={t('Destinatários frequentes', 'Frequent recipients')}>
               {suggestions.map((s) => (
                 <button
                   type="button"
