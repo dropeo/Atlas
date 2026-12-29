@@ -1,6 +1,7 @@
 /* Copy protection: DevTools / view-source shortcuts show a formal "ACCESS DENIED" notice. */
 (() => {
-  const pt = (localStorage.getItem("lang") || navigator.language || "").toLowerCase().startsWith("pt");
+  let pt = false;
+  try { pt = sessionStorage.getItem("atlas.lang") === "pt"; } catch { /* storage blocked: English, like the page */ }
   const MSG = pt
     ? { body: "o acesso ao código-fonte deste sistema é restrito.", close: "fechar" }
     : { body: "access to this system's source code is restricted.", close: "close" };
