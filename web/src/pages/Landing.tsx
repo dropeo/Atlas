@@ -113,8 +113,9 @@ export function Landing() {
           <p className="login-error" role="alert">{t('O serviço de autenticação ainda está iniciando. Tente novamente dentro de instantes.', 'The sign-in service is still starting. Please try again in a moment.')}</p>
         )}
         <details className="demo-users">
-          <summary title={t('Perfis de demonstração', 'Demo profiles')} aria-label={t('Perfis de demonstração', 'Demo profiles')}>
+          <summary>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5" /><circle cx="17.5" cy="9" r="2.5" /><path d="M16.5 14.6c2.6.2 4.4 1.9 5 4.9" /></svg>
+            {t('Perfis de demonstração', 'Demo profiles')}
           </summary>
           <ul>
             {DEMO.map((d) => (
