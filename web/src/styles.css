@@ -499,3 +499,6 @@ input[aria-invalid='true'] { border-color: var(--bad); }
 /* Procura no histórico */
 .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
 .filters input { flex: 1 1 260px; }
+
+.after { margin: 0; }
+.after b { color: var(--ink); font-variant-numeric: tabular-nums; }

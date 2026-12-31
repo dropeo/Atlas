@@ -252,6 +252,9 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
               {fieldErrors.description && <span className="field-error" id="error-description">{fieldErrors.description}</span>}
             </label>
           </div>
+          {source && amount > 0 && amount <= source.balance && (
+            <p className="muted small after" role="status">{t('Saldo depois da transferência', 'Balance after the transfer')}: <b>{eur(source.balance - amount)}</b></p>
+          )}
           <button className="button primary" type="submit">{checking ? t('Verificando…', 'Checking…') : t('Continuar', 'Continue')}</button>
           </fieldset>
         </form>
