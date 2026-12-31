@@ -155,9 +155,10 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .eyebrow { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
 .hero .eyebrow { color: var(--gold-hi); }
 .hero p { margin: 0; }
+.hero .eyebrow { margin-bottom: 14px; }
 .hero-amount { font: 500 48px/1.1 var(--serif); color: var(--accent); margin: 4px 0 0; letter-spacing: -.01em; font-variant-numeric: tabular-nums lining-nums; }
 .hero .hero-amount { color: #f6f1e6; }
-.accounts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.accounts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px; margin-bottom: 20px; }
 .account-card {
   position: relative; overflow: hidden; display: grid; gap: 6px; padding: 22px 24px; border-radius: 14px; color: #fff;
   background: radial-gradient(220px 140px at 100% 0%, rgba(201, 166, 106, .16), transparent 70%), linear-gradient(140deg, var(--navy-3) 0%, var(--navy) 72%);
