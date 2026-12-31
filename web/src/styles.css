@@ -289,7 +289,8 @@ input[aria-invalid='true'] { border-color: var(--bad); }
 .table tbody tr:hover td { background: #faf8f4; }
 .table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .table .details { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pill { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #efebe3; color: var(--ink-2); white-space: nowrap; }
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #efebe3; color: var(--ink-2); white-space: nowrap; }
 .pill.ok, .status-completed { background: var(--ok-bg); color: var(--ok); }
 .pill.warn, .status-pending_review { background: var(--warn-bg); color: var(--warn); }
 .pill.bad, .status-rejected { background: var(--bad-bg); color: var(--bad); }
