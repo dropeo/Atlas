@@ -96,6 +96,9 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
     else if (source && amount > source.balance) errors.amount = `${t('Saldo disponível', 'Available balance')}: ${eur(source.balance)}`
     if (!draft.description.trim()) errors.description = t('Indique um descritivo', 'Enter a reference')
     setFieldErrors(errors)
+    // O cursor vai para o primeiro campo por corrigir
+    const first = ({ destinationIban: 'iban', beneficiaryName: 'beneficiary', amount: 'amount', description: 'description' } as Record<string, string>)[Object.keys(errors)[0] ?? '']
+    if (first) document.querySelector<HTMLInputElement>(`input[name="${first}"]`)?.focus()
     return Object.keys(errors).length === 0
   }
 
@@ -208,9 +211,9 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
               placeholder="PT50 0000 0000 0000 0000 0000 0"
               value={draft.destinationIban}
               onChange={(e) => set('destinationIban')(ibanGroups(e.target.value).slice(0, 42))}
-              aria-invalid={!!fieldErrors.destinationIban}
+              aria-invalid={!!fieldErrors.destinationIban} aria-describedby={fieldErrors.destinationIban ? 'error-destinationIban' : undefined}
             />
-            {fieldErrors.destinationIban && <span className="field-error">{fieldErrors.destinationIban}</span>}
+            {fieldErrors.destinationIban && <span className="field-error" id="error-destinationIban">{fieldErrors.destinationIban}</span>}
           </label>
           <label>
             {t('Nome do beneficiário', 'Beneficiary name')}
@@ -220,9 +223,9 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
               value={draft.beneficiaryName}
               maxLength={70}
               onChange={(e) => set('beneficiaryName')(e.target.value)}
-              aria-invalid={!!fieldErrors.beneficiaryName}
+              aria-invalid={!!fieldErrors.beneficiaryName} aria-describedby={fieldErrors.beneficiaryName ? 'error-beneficiaryName' : undefined}
             />
-            {fieldErrors.beneficiaryName && <span className="field-error">{fieldErrors.beneficiaryName}</span>}
+            {fieldErrors.beneficiaryName && <span className="field-error" id="error-beneficiaryName">{fieldErrors.beneficiaryName}</span>}
           </label>
           <div className="row">
             <label className="grow">
@@ -233,9 +236,9 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
                 placeholder="0,00"
                 value={draft.amount}
                 onChange={(e) => set('amount')(e.target.value.replace(/[^\d.,]/g, ''))}
-                aria-invalid={!!fieldErrors.amount}
+                aria-invalid={!!fieldErrors.amount} aria-describedby={fieldErrors.amount ? 'error-amount' : undefined}
               />
-              {fieldErrors.amount && <span className="field-error">{fieldErrors.amount}</span>}
+              {fieldErrors.amount && <span className="field-error" id="error-amount">{fieldErrors.amount}</span>}
             </label>
             <label className="grow-2">
               {t('Descritivo', 'Reference')}
@@ -244,9 +247,9 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
                 value={draft.description}
                 maxLength={140}
                 onChange={(e) => set('description')(e.target.value)}
-                aria-invalid={!!fieldErrors.description}
+                aria-invalid={!!fieldErrors.description} aria-describedby={fieldErrors.description ? 'error-description' : undefined}
               />
-              {fieldErrors.description && <span className="field-error">{fieldErrors.description}</span>}
+              {fieldErrors.description && <span className="field-error" id="error-description">{fieldErrors.description}</span>}
             </label>
           </div>
           <button className="button primary" type="submit">{checking ? t('Verificando…', 'Checking…') : t('Continuar', 'Continue')}</button>
