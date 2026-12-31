@@ -495,3 +495,7 @@ input[aria-invalid='true'] { border-color: var(--bad); }
 .month dd { margin: 0; font: 500 20px/1.2 var(--serif); color: var(--accent); font-variant-numeric: tabular-nums lining-nums; }
 .month dd.credit { color: var(--credit); }
 @media (max-width: 640px) { .month { grid-template-columns: 1fr; } .month div { grid-template-columns: 1fr auto; align-items: baseline; } }
+
+/* Procura no histórico */
+.filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.filters input { flex: 1 1 260px; }

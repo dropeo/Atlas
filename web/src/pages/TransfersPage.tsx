@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { api, type Transfer } from '../lib/api'
 import { dateTime, eur, ibanGroups } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
@@ -13,6 +14,16 @@ export function StatusPill({ status }: { status: Transfer['status'] }) {
 
 export function TransfersPage() {
   const transfers = useAsync(() => api<Transfer[]>('/api/transfers?limit=100'))
+  const [query, setQuery] = useState('')
+  const [status, setStatus] = useState<Transfer['status'] | ''>('')
+  // O IBAN procura-se com ou sem espaços, e o descritivo como aparece no ecrã
+  const words = query.trim().toLowerCase()
+  const compact = words.replace(/\s/g, '')
+  const shown = (transfers.data ?? []).filter(
+    (x) =>
+      (!status || x.status === status) &&
+      (!words || [x.beneficiaryName, td(x.description)].some((v) => v.toLowerCase().includes(words)) || x.destinationIban.toLowerCase().includes(compact)),
+  )
   return (
     <div className="page">
       <h1>{t('Histórico de transferências', 'Transfer history')}</h1>
@@ -21,6 +32,16 @@ export function TransfersPage() {
         {!transfers.data && !transfers.error && <div className="skeleton" style={{ height: 300 }} />}
         {transfers.data?.length === 0 && <p className="muted">{t('Ainda não fez transferências.', 'You have not made any transfers yet.')}</p>}
         {!!transfers.data?.length && (
+          <div className="filters">
+            <input type="search" aria-label={t('Procurar transferências', 'Search transfers')} placeholder={t('Nome, descritivo ou IBAN', 'Name, reference or IBAN')} value={query} onChange={(e) => setQuery(e.target.value)} />
+            <select aria-label={t('Estado', 'Status')} value={status} onChange={(e) => setStatus(e.target.value as Transfer['status'] | '')}>
+              <option value="">{t('Todos os estados', 'All statuses')}</option>
+              {(['COMPLETED', 'PENDING_REVIEW', 'REJECTED'] as const).map((s) => <option key={s} value={s}>{STATUS_LABEL(s)}</option>)}
+            </select>
+          </div>
+        )}
+        {!!transfers.data?.length && shown.length === 0 && <p className="muted empty" role="status">{t('Nenhuma transferência corresponde à procura.', 'No transfer matches your search.')}</p>}
+        {shown.length > 0 && (
           <table className="table stack">
             <thead>
               <tr>
@@ -32,7 +53,7 @@ export function TransfersPage() {
               </tr>
             </thead>
             <tbody>
-              {transfers.data.map((t) => (
+              {shown.map((t) => (
                 <tr key={t.id}>
                   <td>{dateTime(t.createdAt)}</td>
                   <td>
