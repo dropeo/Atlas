@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { api, type Me, type Movement, type MonthTotals } from '../lib/api'
-import { eur, ibanGroups } from '../lib/format'
+import { eur, eurSigned, ibanGroups } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import { t, td } from '../lib/i18n'
 import { MonthlyChart } from '../components/MonthlyChart'
@@ -46,13 +46,16 @@ export function Dashboard({ me }: { me: Me }) {
         <section className="card">
           <header className="card-head">
             <h2>{t('Entradas e saídas', 'Money in and out')}</h2>
-            {thisMonth && (
-              <span className="muted small">
-                {t('Este mês', 'This month')}: <b className="credit">+{eur(thisMonth.moneyIn)}</b> · <b>−{eur(thisMonth.moneyOut)}</b>
-              </span>
-            )}
+            <span className="muted small">{t('Últimos 6 meses', 'Last 6 months')}</span>
           </header>
           {summary.data ? <MonthlyChart data={summary.data} /> : summary.error ? <LoadError retry={summary.reload} /> : <div className="skeleton" style={{ height: 240 }} />}
+          {thisMonth && (
+            <dl className="month" aria-label={t('Este mês', 'This month')}>
+              <div><dt>{t('Entrou este mês', 'In this month')}</dt><dd className="credit">+{eur(thisMonth.moneyIn)}</dd></div>
+              <div><dt>{t('Saiu este mês', 'Out this month')}</dt><dd>−{eur(thisMonth.moneyOut)}</dd></div>
+              <div><dt>{t('Diferença', 'Difference')}</dt><dd>{eurSigned(thisMonth.moneyIn - thisMonth.moneyOut)}</dd></div>
+            </dl>
+          )}
           <p className="muted small">{t('Transferências entre as suas contas não contam como entradas ou saídas.', 'Transfers between your own accounts do not count as money in or out.')}</p>
         </section>
 
