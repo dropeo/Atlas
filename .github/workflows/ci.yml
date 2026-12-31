@@ -26,6 +26,8 @@ jobs:
         working-directory: services/${{ matrix.service }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -45,6 +47,8 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -61,6 +65,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Regras de alerta (promtool)
         run: |
           docker run --rm -v "$PWD/infra/prometheus:/p" -w /p --entrypoint promtool prom/prometheus:v3.16.0 check config prometheus.yml
@@ -79,6 +85,8 @@ jobs:
     needs: [services, web, infra]
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Arrancar a stack
         run: docker compose up --build --detach --wait --wait-timeout 420
       - uses: actions/setup-node@v7
