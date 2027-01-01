@@ -18,6 +18,7 @@ public final class Iban {
             Map.entry("LT", 20), Map.entry("LV", 21), Map.entry("MC", 27), Map.entry("MT", 31),
             Map.entry("NO", 15), Map.entry("PL", 28), Map.entry("RO", 24), Map.entry("SE", 24),
             Map.entry("SI", 19), Map.entry("SK", 24), Map.entry("SM", 27), Map.entry("VA", 22),
+            Map.entry("GI", 23),
             // Entraram no SEPA em 2024 e 2025
             Map.entry("AL", 28), Map.entry("MD", 24), Map.entry("ME", 22), Map.entry("MK", 19),
             Map.entry("RS", 22));
